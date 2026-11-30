@@ -215,13 +215,15 @@ export function getChatPeerFromUrl() {
 export function syncChatPeerInUrl(peerId) {
   const u = new URL(window.location.href);
   if (peerId == null || peerId === "") {
-    if (!u.searchParams.has("chat")) return;
+    if (!u.searchParams.has("chat") && !u.searchParams.has("message")) return;
     u.searchParams.delete("chat");
+    u.searchParams.delete("message");
   } else {
     const next = String(peerId);
     if (!CHAT_PEER_RE.test(next)) return;
     if (u.searchParams.get("chat") === next) return;
     u.searchParams.set("chat", next);
+    u.searchParams.delete("message");
   }
   const path = u.pathname + u.search + u.hash;
   history.replaceState(history.state, "", path || "/");
@@ -290,6 +292,7 @@ export function syncBrowserUrlToSection(sectionId) {
   }
   if (sectionId !== "messages") {
     search.delete("chat");
+    search.delete("message");
   }
   const searchStr = search.toString();
   const q = searchStr ? `?${searchStr}` : "";

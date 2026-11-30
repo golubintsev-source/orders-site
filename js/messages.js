@@ -3055,7 +3055,7 @@ export function showMessagesChatList() {
   return loadChatList();
 }
 
-export async function openMessagesDialog(peerId, { restored = false } = {}) {
+export async function openMessagesDialog(peerId, { restored = false, messageId = null } = {}) {
   if (!peerId) return;
   if (!restored && String(peerId) === FINANCE_DIRECTOR_ID && String(activePeerId) !== FINANCE_DIRECTOR_ID) {
     playFinanceChime();
@@ -3064,7 +3064,9 @@ export async function openMessagesDialog(peerId, { restored = false } = {}) {
     ? performance.getEntriesByType("navigation")[0]?.startTime
     : null;
   const openedAt = routeStart ?? performance.now();
-  const prefetched = takeDialogPrefetch(peerId);
+  const targetMessageId = Number(messageId || (restored ? new URLSearchParams(window.location.search).get("message") : null));
+  const targeted = Number.isSafeInteger(targetMessageId) && targetMessageId > 0;
+  const prefetched = targeted ? null : takeDialogPrefetch(peerId);
   loadChatListGeneration += 1;
   chatListLoadPromise = null;
   invalidateMessagesPoll();
@@ -3092,10 +3094,11 @@ export async function openMessagesDialog(peerId, { restored = false } = {}) {
   const boot = window.__chatDialogPreviewBoot;
   delete window.__chatDialogPreviewBoot;
   const early = boot?.peerId === peerId && String(boot.uid) === String(getCurrentUserId()) ? boot : null;
-  const initialHistory = early ? { rows: early.dialog, timing: early.timing } : prefetched;
+  const initialHistory = !targeted && early ? { rows: early.dialog, timing: early.timing } : prefetched;
   syncComposerForActivePeer();
 
-  const firstPage = loadMessages({ forceBottom: true, initialHistory, openedAt });
+  const firstPage = loadMessages({ forceBottom: !targeted, initialHistory, openedAt,
+    targetMessageId: targeted ? targetMessageId : null });
   const directoryPromise = loadUsersDirectory();
   const groupMetaPromise =
     isGroupChat() && groupChatsById.size === 0 ? fetchMyGroupChats() : Promise.resolve(null);
@@ -3112,7 +3115,7 @@ export async function openMessagesDialog(peerId, { restored = false } = {}) {
   return initialLoadOk;
 }
 
-export async function loadMessages({ forceBottom = false, initialHistory = null, openedAt = null, afterSend = false, retry = true } = {}) {
+export async function loadMessages({ forceBottom = false, initialHistory = null, openedAt = null, afterSend = false, retry = true, targetMessageId = null } = {}) {
   const feed = document.getElementById("messagesFeed");
   const msg = document.getElementById("messagesPageMessage");
   if (!feed) return;
@@ -3159,7 +3162,13 @@ export async function loadMessages({ forceBottom = false, initialHistory = null,
       ? visibleRows.map(renderMessageItem).join("")
       : `<p class="messages-empty">${emptyText}</p>`;
 
-    if (forceBottom) startMessagesFeedBottomPin(feed, peerAtStart);
+    if (targetMessageId && feed.querySelector(`[data-message-id="${targetMessageId}"]`)) {
+      const focusTarget = () => {
+        if (!isCurrentDialogLoad(gen, peerAtStart)) return;
+        feed.querySelector(`[data-message-id="${targetMessageId}"]`)?.scrollIntoView({ block: "center" });
+      };
+      requestAnimationFrame(() => requestAnimationFrame(focusTarget));
+    } else if (forceBottom) startMessagesFeedBottomPin(feed, peerAtStart);
     else if (stickBottom) scrollMessagesFeedToBottom(feed);
     // Фото, задачи, реакции и групповые квитанции обогащают уже видимую ленту.
     // Ни один из этих запросов не участвует в time-to-first-message.
@@ -3200,7 +3209,10 @@ export async function loadMessages({ forceBottom = false, initialHistory = null,
     if (initialHistory) fast = await initialHistory.rows;
     if (!scope.current() || !isCurrentDialogLoad(gen, peerAtStart)) return;
     if (!fast || fast.error) {
-      const request = trackDialogHistory("open", () => fetchDialogRows({ limit: DIALOG_INITIAL_MESSAGE_LIMIT }));
+      const request = trackDialogHistory("open", () => fetchDialogRows({
+        limit: DIALOG_INITIAL_MESSAGE_LIMIT,
+        beforeId: targetMessageId ? targetMessageId + 1 : null,
+      }));
       timing = request.timing;
       fast = await request.rows;
     }
@@ -3222,7 +3234,7 @@ export async function loadMessages({ forceBottom = false, initialHistory = null,
     if (retry) {
       window.setTimeout(() => {
         if (scope.current() && isCurrentDialogLoad(gen, peerAtStart)) {
-          void loadMessages({ forceBottom, openedAt, afterSend, retry: false });
+          void loadMessages({ forceBottom, openedAt, afterSend, retry: false, targetMessageId });
         }
       }, 1000);
     }
@@ -4165,7 +4177,7 @@ async function handleServiceWorkerChatEvent(data) {
   if (!data || typeof data !== "object") return;
   if (data.type === "open-chat") {
     const peerId = conversationPeerFromPushData(data) || data.peerId || null;
-    await openChatFromNotification(peerId);
+    await openChatFromNotification(peerId, data.messageId);
     return;
   }
   if (data.type !== "push-received") return;
@@ -4190,15 +4202,20 @@ async function handleServiceWorkerChatEvent(data) {
   else if (messagesView === "dialog") void pollNewMessages();
 }
 
-export async function openChatFromNotification(peerId) {
+export async function openChatFromNotification(peerId, messageId = null) {
   if (peerId) syncChatPeerInUrl(peerId);
+  if (peerId && messageId && /^\d+$/.test(String(messageId))) {
+    const url = new URL(window.location.href);
+    url.searchParams.set("message", String(messageId));
+    history.replaceState(history.state, "", url.pathname + url.search + url.hash);
+  }
   const active = isMessagesSectionActive();
   if (!active) {
     const { switchSection } = await import("./section-nav.js");
     switchSection("messages", { restoreMessagesChat: Boolean(peerId) });
     return;
   }
-  if (peerId) await openMessagesDialog(peerId);
+  if (peerId) await openMessagesDialog(peerId, { messageId });
   else showMessagesChatList();
 }
 

@@ -8,8 +8,8 @@
  * API не кэшируем.
  */
 const BADGE_CACHE = "orders-site-badge-v1";
-// v175: после 10 ноября учитываются зарплаты из формы и из редактирования заказа.
-const STATIC_CACHE = "orders-site-static-v175";
+// v176: переход из push ведёт к нужному сообщению и обновляет оболочку PWA.
+const STATIC_CACHE = "orders-site-static-v176";
 const BADGE_COUNT_KEY = "/badge-count";
 const SHELL_UPDATED_KEY = "/shell-updated";
 const CHAT_VISIBILITY_KEY = "/chat-visibility";
@@ -525,21 +525,27 @@ self.addEventListener("notificationclick", (event) => {
   event.notification.close();
   const noteData = event.notification.data || {};
   const relUrl = noteData.url || "/messages";
-  const targetUrl = new URL(relUrl, self.location.origin).href;
-  const peerId = noteData.peerId || incomingPeerFromPushData(noteData);
+  const target = new URL(relUrl, self.location.origin);
+  if (target.origin !== self.location.origin) return;
+  if (target.pathname === "/messages" && noteData.messageId) {
+    target.searchParams.set("message", String(noteData.messageId));
+  }
+  const targetUrl = target.href;
 
   event.waitUntil(
     (async () => {
       const clients = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
-      for (const client of clients) {
-        if (!client.url.startsWith(self.location.origin)) continue;
-        client.postMessage({
-          type: "open-chat",
-          url: relUrl,
-          peerId,
-          chatId: noteData.chatId || null,
-        });
-        if ("focus" in client) return client.focus();
+      // iOS may suspend the page before it can process postMessage. Navigation
+      // preserves the destination even when the app has to start from scratch.
+      const ownClients = clients.filter((client) => new URL(client.url).origin === self.location.origin);
+      ownClients.sort((a, b) => Number(b.focused) - Number(a.focused));
+      for (const client of ownClients) {
+        try {
+          const navigated = await client.navigate(targetUrl);
+          if (navigated) return await navigated.focus();
+        } catch (error) {
+          console.warn("Notification navigation failed:", error);
+        }
       }
       if (self.clients.openWindow) {
         return self.clients.openWindow(targetUrl);

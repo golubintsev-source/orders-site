@@ -198,7 +198,7 @@ export function initNavStatus() {
     if (data?.type === "open-chat") {
       // A notification click is an explicit request to open the chat screen.
       const peerId = conversationPeerFromPushData(data) || data.peerId || null;
-      void import("./messages.js").then((m) => m.openChatFromNotification(peerId)).catch(console.error);
+      void import("./messages.js").then((m) => m.openChatFromNotification(peerId, data.messageId)).catch(console.error);
     } else if (data?.type === "push-received") scheduleMessageStatusRefresh();
   };
   window.addEventListener("orders-sw-message", (event) => onPush(event.detail));
