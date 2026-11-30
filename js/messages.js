@@ -4014,7 +4014,7 @@ function handleRealtimeUserMessage(payload) {
   if (messagesView === "dialog" && isPeerChat() && messageBelongsToPeer(row, activePeerId, uid)) {
     appendMessagesToFeed([row]);
     if (canMarkMessagesRead()) void markActiveConversationRead();
-    void closeNotificationsForConversation(activePeerId);
+    if (canMarkMessagesRead()) void closeNotificationsForConversation(activePeerId);
     scheduleUnreadBadgeRefresh();
     return;
   }
@@ -4051,7 +4051,7 @@ function handleRealtimeGroupMessage(payload) {
   if (messagesView === "dialog" && isGroupChat() && parseGroupId() === chatId) {
     appendMessagesToFeed([row]);
     if (canMarkMessagesRead()) void markActiveConversationRead();
-    void closeNotificationsForConversation(peerId);
+    if (canMarkMessagesRead()) void closeNotificationsForConversation(peerId);
     scheduleUnreadBadgeRefresh();
     return;
   }

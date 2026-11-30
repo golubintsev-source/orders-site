@@ -8,11 +8,10 @@
  * API не кэшируем.
  */
 const BADGE_CACHE = "orders-site-badge-v1";
-// v176: переход из push ведёт к нужному сообщению и обновляет оболочку PWA.
-const STATIC_CACHE = "orders-site-static-v176";
+// v177: push в фоне нельзя подавлять по устаревшему состоянию чата.
+const STATIC_CACHE = "orders-site-static-v177";
 const BADGE_COUNT_KEY = "/badge-count";
 const SHELL_UPDATED_KEY = "/shell-updated";
-const CHAT_VISIBILITY_KEY = "/chat-visibility";
 
 const LEGACY_CACHE_PREFIXES = ["orders-site-static-"];
 
@@ -343,63 +342,6 @@ async function clearBadge() {
   await setBadgeCount(0);
 }
 
-const CHAT_VISIBILITY_MAX_AGE_MS = 90_000;
-/** @type {Map<string, { visible: boolean, focused: boolean, peerId: string|null, at: number }>} */
-const chatVisibilityByClientId = new Map();
-
-function rememberChatVisibility(clientId, data) {
-  if (!clientId) return;
-  const state = {
-    visible: Boolean(data?.visible),
-    focused: Boolean(data?.focused),
-    peerId: data?.peerId ? String(data.peerId) : null,
-    at: Date.now(),
-  };
-  chatVisibilityByClientId.set(String(clientId), state);
-  void persistChatVisibilitySnapshot();
-}
-
-async function persistChatVisibilitySnapshot() {
-  try {
-    const latest = [...chatVisibilityByClientId.values()].sort((a, b) => b.at - a.at)[0];
-    const cache = await caches.open(BADGE_CACHE);
-    if (!latest) {
-      await cache.delete(CHAT_VISIBILITY_KEY);
-      return;
-    }
-    await cache.put(CHAT_VISIBILITY_KEY, new Response(JSON.stringify(latest)));
-  } catch {
-    /* ignore */
-  }
-}
-
-async function readPersistedChatVisibility() {
-  try {
-    const cache = await caches.open(BADGE_CACHE);
-    const res = await cache.match(CHAT_VISIBILITY_KEY);
-    if (!res) return null;
-    const parsed = JSON.parse(await res.text());
-    if (!parsed || typeof parsed !== "object") return null;
-    return parsed;
-  } catch {
-    return null;
-  }
-}
-
-async function shouldSuppressPushForPeer(incomingPeer) {
-  if (!incomingPeer) return false;
-  const now = Date.now();
-  const states = [...chatVisibilityByClientId.values()];
-  const persisted = await readPersistedChatVisibility();
-  if (persisted) states.push(persisted);
-  for (const state of states) {
-    if (now - Number(state.at || 0) > CHAT_VISIBILITY_MAX_AGE_MS) continue;
-    if (!state.visible) continue;
-    if (state.peerId && String(state.peerId) === String(incomingPeer)) return true;
-  }
-  return false;
-}
-
 function incomingPeerFromPushData(data) {
   if (data?.peerId) return String(data.peerId);
   if (data?.chatId) {
@@ -428,10 +370,6 @@ function clientViewsIncomingChat(client, incomingPeer) {
 }
 
 self.addEventListener("message", (event) => {
-  if (event.data?.type === "chat-visibility") {
-    rememberChatVisibility(event.source?.id || "page", event.data);
-    return;
-  }
   if (event.data?.type === "clear-badge") {
     event.waitUntil(clearBadge());
     return;
@@ -483,7 +421,7 @@ self.addEventListener("push", (event) => {
         includeUncontrolled: true,
       });
 
-      let suppress = await shouldSuppressPushForPeer(incomingPeer);
+      let suppress = false;
       for (const client of clientList) {
         client.postMessage({
           type: "push-received",
