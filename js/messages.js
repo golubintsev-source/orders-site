@@ -5696,24 +5696,21 @@ async function sendMessage() {
       return;
     }
 
-    let { error } = await supabaseClient.from("group_messages").insert({
+    const groupMessage = {
       chat_id: groupId,
       sender_id: uid,
       sender_email: getCurrentUserEmail(),
       body,
       ...attachmentPayload,
       ...replyPayload,
-    });
+    };
+    let { data: sentRows, error } = await supabaseClient.from("group_messages")
+      .insert(groupMessage).select("id,created_at");
 
     if (error && noteAttachmentDimensionSupport(error) && attachmentPayload.attachment_width != null) {
-      ({ error } = await supabaseClient.from("group_messages").insert({
-        chat_id: groupId,
-        sender_id: uid,
-        sender_email: getCurrentUserEmail(),
-        body,
-        ...stripAttachmentDimensionFields(attachmentPayload),
-        ...replyPayload,
-      }));
+      ({ data: sentRows, error } = await supabaseClient.from("group_messages")
+        .insert({ ...groupMessage, ...stripAttachmentDimensionFields(attachmentPayload), attachment_width: undefined, attachment_height: undefined })
+        .select("id,created_at"));
     }
 
     if (sendBtn) sendBtn.disabled = false;
@@ -5752,7 +5749,8 @@ async function sendMessage() {
     composerReplyTo = null;
     syncComposerContextBar();
     hideSuggestions();
-    await loadMessages({ afterSend: true });
+    if (sentRows?.[0]) appendMessagesToFeed([{ ...groupMessage, ...sentRows[0] }]);
+    else void pollNewMessages();
     return;
   }
 
@@ -5805,11 +5803,13 @@ async function sendMessage() {
     ...replyPayload,
   }));
 
-  let { error } = await supabaseClient.from("user_messages").insert(inserts);
+  let { data: sentRows, error } = await supabaseClient.from("user_messages")
+    .insert(inserts).select("id,created_at,recipient_id");
 
   if (error && noteAttachmentDimensionSupport(error) && attachmentPayload.attachment_width != null) {
     const insertsWithoutDims = inserts.map(stripAttachmentDimensionFields);
-    ({ error } = await supabaseClient.from("user_messages").insert(insertsWithoutDims));
+    ({ data: sentRows, error } = await supabaseClient.from("user_messages")
+      .insert(insertsWithoutDims).select("id,created_at,recipient_id"));
   }
 
   if (sendBtn) sendBtn.disabled = false;
@@ -5846,7 +5846,12 @@ async function sendMessage() {
   composerReplyTo = null;
   syncComposerContextBar();
   hideSuggestions();
-  await loadMessages({ afterSend: true });
+  if (sentRows?.length) {
+    for (const row of sentRows) {
+      const sent = inserts.find((item) => String(item.recipient_id) === String(row.recipient_id));
+      if (sent) appendMessagesToFeed([{ ...sent, ...row }]);
+    }
+  } else void pollNewMessages();
 }
 
 function requestSendMessage() {
