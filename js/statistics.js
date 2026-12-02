@@ -149,7 +149,7 @@ function paintStatisticsTable(rows) {
     tbody.appendChild(tr);
   }
 
-  if (msg) msg.textContent = `Записей: ${rows.length}`;
+  if (msg) msg.textContent = `Зафиксированных посещений: ${rows.length} · повторные открытия раздела в течение 5 минут не записываются`;
   applyStatisticsFilter();
 }
 
@@ -191,7 +191,7 @@ function renderStatisticsView() {
 
   if (grouped) {
     const pageCount = paintStatisticsMatrix(statisticsRows) || 0;
-    if (msg) msg.textContent = statisticsRows.length ? `Записей: ${statisticsRows.length} · страниц: ${pageCount}` : "";
+    if (msg) msg.textContent = statisticsRows.length ? `Зафиксированных посещений: ${statisticsRows.length} · страниц: ${pageCount} · повторные открытия раздела в течение 5 минут не записываются` : "";
   } else {
     paintStatisticsTable(statisticsRows);
   }
@@ -261,7 +261,7 @@ export async function loadStatistics(opts = {}) {
   renderStatisticsView();
   if (!data?.length && msg) {
     msg.textContent =
-      "За выбранный период записей нет. Каждое открытие вкладки, переход по разделам, просмотр заказа, вход и звонок пишутся в журнал — обновите период или откройте разделы и нажмите «Показать».";
+      "За выбранный период записей нет. Переходы по разделам записываются не чаще раза в 5 минут на страницу; просмотры заказов, входы и звонки записываются отдельно. Обновите период или нажмите «Показать».";
   }
 }
 

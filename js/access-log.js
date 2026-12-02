@@ -11,6 +11,8 @@ const ACCESS_LOG_BATCH_SIZE = 50;
 const ACCESS_LOG_FLUSH_DELAY_MS = 20_000;
 /** Быстрый повтор того же SPA-маршрута не считается новым посещением. */
 const ACCESS_LOG_DEDUPE_MS = 10_000;
+const SECTION_LOG_WINDOW_MS = 5 * 60_000;
+const SECTION_LOG_TIMES_KEY = "orders_site_section_log_times_v1";
 
 let geoCachePromise = null;
 let sectionSwitchStartedAt = null;
@@ -268,18 +270,30 @@ function scheduleAccessLogFlush(user = state.currentUser, { immediate = false } 
   }, immediate ? 0 : ACCESS_LOG_FLUSH_DELAY_MS);
 }
 
-function isDuplicateAccess(pagePath, user, force) {
+function isDuplicateAccess(pagePath, user, force, sampleSection = false) {
   if (force) return false;
   const now = Date.now();
   const key = `${user?.id || user?.email || "anonymous"}|${pagePath}`;
   const previous = recentAccessByKey.get(key) || 0;
+  const sectionTimes = sampleSection ? readJsonStorage(SECTION_LOG_TIMES_KEY, {}) : null;
+  const lastSectionVisit = Number(sectionTimes?.[key]) || 0;
+  if (sampleSection && now - Math.max(previous, lastSectionVisit) < SECTION_LOG_WINDOW_MS) return true;
+  if (now - previous < ACCESS_LOG_DEDUPE_MS) return true;
   recentAccessByKey.set(key, now);
+  if (sampleSection && user?.id) {
+    sectionTimes[key] = now;
+    // Keep recent paths only; the same user can open many distinct orders.
+    const recent = Object.entries(sectionTimes)
+      .filter(([, at]) => now - Number(at) < SECTION_LOG_WINDOW_MS)
+      .slice(-150);
+    writeJsonStorage(SECTION_LOG_TIMES_KEY, Object.fromEntries(recent));
+  }
   if (recentAccessByKey.size > 100) {
     for (const [storedKey, at] of recentAccessByKey) {
       if (now - at > ACCESS_LOG_DEDUPE_MS) recentAccessByKey.delete(storedKey);
     }
   }
-  return now - previous < ACCESS_LOG_DEDUPE_MS;
+  return false;
 }
 
 export async function flushPendingAccessLogs(user = state.currentUser) {
@@ -321,7 +335,7 @@ export async function flushPendingAccessLogs(user = state.currentUser) {
  * Записать обращение к странице/разделу в site_access_logs.
  * Обращения складываются локально и отправляются пакетами. Повтор одного пути
  * в течение 10 секунд дедуплицируется, если вызов не помечен force.
- * @param {{ pagePath?: string, pageTitle?: string, responseTimeMs?: number|null, user?: object|null, force?: boolean }} opts
+ * @param {{ pagePath?: string, pageTitle?: string, responseTimeMs?: number|null, user?: object|null, force?: boolean, sampleSection?: boolean }} opts
  */
 export async function logSiteAccess(opts = {}) {
   const pagePath = normalizeAccessLogPath(opts.pagePath || getCurrentPagePath());
@@ -332,7 +346,7 @@ export async function logSiteAccess(opts = {}) {
 
   try {
     const user = opts.user ?? state.currentUser ?? null;
-    if (isDuplicateAccess(pagePath, user, opts.force === true)) return;
+    if (isDuplicateAccess(pagePath, user, opts.force === true, opts.sampleSection === true)) return;
     const { device, geo } = await collectAccessContext();
 
     const row = {
@@ -378,6 +392,7 @@ export function logSpaSectionAccess(sectionId, responseTimeMs = null) {
     pagePath: buildPagePathForSection(sectionId),
     pageTitle: `${document.title} — ${sectionId}`,
     responseTimeMs,
+    sampleSection: true,
   });
 }
 

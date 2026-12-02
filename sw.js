@@ -8,8 +8,8 @@
  * API не кэшируем.
  */
 const BADGE_CACHE = "orders-site-badge-v1";
-// v181: count only the current user's tasks and deduplicate concurrent chat badges.
-const STATIC_CACHE = "orders-site-static-v181";
+// v182: sample repeat section visits while retaining explicit access events.
+const STATIC_CACHE = "orders-site-static-v182";
 const BADGE_COUNT_KEY = "/badge-count";
 const SHELL_UPDATED_KEY = "/shell-updated";
 
