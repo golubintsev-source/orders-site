@@ -2,10 +2,25 @@ import { supabaseClient } from "./config.js";
 import { READ_TIMEOUT_MS } from "./read-requests.js";
 
 let summaryUnavailable = false;
+const pendingBadgeSummaries = new Map();
 
 /** Return null on servers where the migration has not been applied yet. */
 export async function readChatSummary({ boot = null, badgeOnly = false, openGroupId = null } = {}) {
   if (summaryUnavailable) return null;
+  // The nav badge and messages screen can request the same count at once.
+  // Share only concurrent requests; a later Realtime event must get fresh data.
+  const key = !boot && badgeOnly ? String(openGroupId || "") : null;
+  if (key !== null && pendingBadgeSummaries.has(key)) return pendingBadgeSummaries.get(key);
+  const pending = readChatSummaryOnce({ boot, badgeOnly, openGroupId });
+  if (key === null) return pending;
+  pendingBadgeSummaries.set(key, pending);
+  try { return await pending; }
+  finally {
+    if (pendingBadgeSummaries.get(key) === pending) pendingBadgeSummaries.delete(key);
+  }
+}
+
+async function readChatSummaryOnce({ boot, badgeOnly, openGroupId }) {
   let result = boot ? await boot : null;
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), READ_TIMEOUT_MS);

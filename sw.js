@@ -8,8 +8,8 @@
  * API не кэшируем.
  */
 const BADGE_CACHE = "orders-site-badge-v1";
-// v180: suppress concurrent duplicate group delivery receipt writes.
-const STATIC_CACHE = "orders-site-static-v180";
+// v181: count only the current user's tasks and deduplicate concurrent chat badges.
+const STATIC_CACHE = "orders-site-static-v181";
 const BADGE_COUNT_KEY = "/badge-count";
 const SHELL_UPDATED_KEY = "/shell-updated";
 
