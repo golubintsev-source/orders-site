@@ -8,8 +8,8 @@
  * API не кэшируем.
  */
 const BADGE_CACHE = "orders-site-badge-v1";
-// v179: сохраняем координаты выбранного адреса DaData для маршрутного листа.
-const STATIC_CACHE = "orders-site-static-v179";
+// v180: suppress concurrent duplicate group delivery receipt writes.
+const STATIC_CACHE = "orders-site-static-v180";
 const BADGE_COUNT_KEY = "/badge-count";
 const SHELL_UPDATED_KEY = "/shell-updated";
 

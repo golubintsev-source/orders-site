@@ -923,14 +923,21 @@ async function markGroupChatDelivered(chatId, at = new Date().toISOString()) {
 
   const prevDelivered = existing?.last_delivered_at ? String(existing.last_delivered_at) : null;
   const nextDelivered = mergeLaterReadAt(prevDelivered, at) || at;
-  if (prevDelivered && prevDelivered >= nextDelivered) return;
+  if (prevDelivered && timestampMs(prevDelivered) >= timestampMs(nextDelivered)) return;
 
   if (existing) {
-    const { error } = await supabaseClient
+    // Two Realtime events may read the same old receipt concurrently. Only the
+    // first one may advance it; the other request must not write another row
+    // version or replace a newer delivery timestamp.
+    let update = supabaseClient
       .from("group_chat_reads")
       .update({ last_delivered_at: nextDelivered })
       .eq("chat_id", chatId)
       .eq("user_id", uid);
+    update = prevDelivered
+      ? update.eq("last_delivered_at", prevDelivered)
+      : update.is("last_delivered_at", null);
+    const { error } = await update;
     if (error) {
       if (noteGroupDeliveredAtSupport(error)) return;
       if (!noteGroupChatReadsSupport(error)) {
@@ -941,12 +948,12 @@ async function markGroupChatDelivered(chatId, at = new Date().toISOString()) {
   }
 
   // Новая строка: last_read_at = epoch, чтобы не считать чат прочитанным.
-  const { error: insertError } = await supabaseClient.from("group_chat_reads").insert({
+  const { error: insertError } = await supabaseClient.from("group_chat_reads").upsert({
     chat_id: chatId,
     user_id: uid,
     last_read_at: "1970-01-01T00:00:00.000Z",
     last_delivered_at: nextDelivered,
-  });
+  }, { onConflict: "chat_id,user_id", ignoreDuplicates: true });
 
   if (insertError) {
     if (noteGroupDeliveredAtSupport(insertError)) return;
