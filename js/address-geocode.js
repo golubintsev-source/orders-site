@@ -9,7 +9,7 @@ export async function requestDadataCoordinates(payload) {
   const token = data?.session?.access_token;
   if (!token) return { coordinates: null, unavailable: true };
   try {
-    const response = await fetch("/api/address-geocode", {
+    const response = await fetch("/api/address-suggest", {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
       body: JSON.stringify(payload),

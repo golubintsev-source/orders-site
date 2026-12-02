@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 
 const require = createRequire(import.meta.url);
-const handler = require("../api/address-geocode.js");
+const handler = require("../api/address-suggest.js");
 assert.deepEqual(handler.exactCoordinates({ data: { geo_lat: "48.70", geo_lon: "44.50", qc_geo: 0 } }),
   { lat: 48.7, lon: 44.5, quality: 0 });
 for (const row of [
