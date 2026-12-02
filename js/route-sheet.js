@@ -1,5 +1,6 @@
 import { state } from "./state.js";
 import { attachFieldAutocomplete, attachAddressAutocomplete } from "./clientAutocomplete.js";
+import { requestDadataCoordinates, selectedCoordinatesForInput, saveNewAddressCoordinates } from "./address-geocode.js";
 import {
   isOrderEditLockedForUserLite,
   isOrderHiddenForCurrentRole,
@@ -2022,6 +2023,7 @@ async function runDeliveryPipeline(deliveryRows, gen) {
     }
     const Y = orderedKeys.length;
     const failedGeocode = [];
+    const approximateGeocode = [];
     const failedOsrm = [];
     const latLngs = [];
 
@@ -2153,9 +2155,16 @@ async function runDeliveryPipeline(deliveryRows, gen) {
 
       if (!coords) {
         try {
-          coords = await geocodeAddressVolgograd(displayAddr);
+          // Legacy and manually entered addresses need the paid DaData clean API.
+          // If its secret has not been configured yet, retain the old lookup path.
+          const dadata = await requestDadataCoordinates({ address: addressForNominatimSearch(displayAddr) });
+          coords = dadata.coordinates;
+          if (!coords && dadata.quality != null && Number(dadata.quality) !== 5) {
+            approximateGeocode.push(displayAddr);
+          }
+          if (!coords && dadata.unavailable) coords = await geocodeAddressVolgograd(displayAddr);
         } catch (e) {
-          console.error("Nominatim:", e);
+          console.error("Address geocoding:", e);
           setRouteDeliveryMapStatus(
             `Ошибка сети (${x} из ${Y}): запрос адреса. ${truncateForStatus(displayAddr, 56)}`,
             true,
@@ -2241,6 +2250,9 @@ async function runDeliveryPipeline(deliveryRows, gen) {
       parts.push(
         `не найдено на карте (${failedGeocode.length}): ${truncateForStatus(failedGeocode.slice(0, 2).join("; "), 100)}`,
       );
+    }
+    if (approximateGeocode.length) {
+      parts.push(`DaData не нашла точный дом (${approximateGeocode.length}): проверьте и сохраните координаты вручную`);
     }
     if (failedOsrm.length) {
       parts.push(`км по маршруту не получены (${failedOsrm.length} адр.)`);
@@ -4068,6 +4080,9 @@ async function confirmRouteSheetAddPoint() {
       if (parsedGeo) {
         await persistCoordinatesAttachedToAddress(address, parsedGeo.lat, parsedGeo.lon, null);
       }
+    } else if (address) {
+      const picked = await selectedCoordinatesForInput(addrEl, address);
+      if (picked) await saveNewAddressCoordinates(address, picked);
     }
     closeRouteSheetAddPointDialog();
     loadRouteSheet();

@@ -1,4 +1,5 @@
 import { supabaseClient } from "./config.js";
+import { selectedCoordinatesForInput, saveNewAddressCoordinates } from "./address-geocode.js";
 import { state } from "./state.js";
 import { fetchAllSupabaseRows } from "./supabase-fetch.js";
 import { beginReadScope } from "./read-requests.js";
@@ -3554,6 +3555,17 @@ export async function submitOrderForm(event) {
   // не должны оставлять форму навсегда в состоянии «Сохраняю…».
   saveFinishedOk = true;
   setMessage(wasEditing ? `Заявка #${savedOrderId} обновлена` : `Заявка #${savedOrderId} сохранена`, "");
+  // The order transaction has completed. Resolve the chosen DaData suggestion
+  // and cache its exact point for route sheets, independently of attachment upload.
+  const chosenAddress = orderData.address;
+  try {
+    const coords = await selectedCoordinatesForInput(document.getElementById("address"), chosenAddress);
+    if (coords && !(await saveNewAddressCoordinates(chosenAddress, coords))) {
+      console.warn("Не удалось записать координаты выбранного адреса в справочник");
+    }
+  } catch (geoError) {
+    console.warn("Не удалось сохранить координаты адреса:", geoError);
+  }
   let uploadWarning = null;
   try {
     await Promise.race([

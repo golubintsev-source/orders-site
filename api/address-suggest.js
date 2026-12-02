@@ -173,7 +173,7 @@ function mapDadataSuggestions(payload) {
     const key = sourceValue.toLocaleLowerCase("ru-RU").replace(/\s+/g, " ");
     if (!value || seen.has(key)) continue;
     seen.add(key);
-    items.push({ value, title: value });
+    items.push({ value, title: value, unrestrictedValue: String(row?.unrestricted_value || sourceValue).trim() });
     if (items.length >= 10) break;
   }
   return items;
@@ -243,3 +243,4 @@ module.exports = async (req, res) => {
 
 module.exports.mapDadataSuggestions = mapDadataSuggestions;
 module.exports.formatDadataAddress = formatDadataAddress;
+module.exports.hasValidSession = hasValidSession;

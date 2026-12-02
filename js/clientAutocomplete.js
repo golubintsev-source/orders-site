@@ -1,6 +1,7 @@
 import { state } from "./state.js";
 import { phoneInput } from "./dom.js";
 import { supabaseClient } from "./config.js";
+import { startSelectedAddressLookup } from "./address-geocode.js";
 
 const MIN_CHARS = 3;
 const DEBOUNCE_MS = 220;
@@ -135,6 +136,7 @@ async function fetchRemoteAddressSuggestions(query, signal) {
       value: String(item?.value || "").trim(),
       title: String(item?.title || item?.value || "").trim(),
       source: "dadata",
+      unrestrictedValue: String(item?.unrestrictedValue || "").trim(),
     }))
     .filter((item) => item.value);
   rememberRemoteAddressSuggestions(query, items);
@@ -452,6 +454,7 @@ export function attachAddressAutocomplete({
     const value = String(item?.value || "").trim();
     if (!value) return;
     input.value = value;
+    startSelectedAddressLookup(input, item);
     input.classList.remove("address-invalid");
     suppressUntilValueChange = value;
     requestController?.abort();

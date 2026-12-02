@@ -8,8 +8,8 @@
  * API не кэшируем.
  */
 const BADGE_CACHE = "orders-site-badge-v1";
-// v178: при росте стоимости переносим получателя оплаченного остатка в предоплату.
-const STATIC_CACHE = "orders-site-static-v178";
+// v179: сохраняем координаты выбранного адреса DaData для маршрутного листа.
+const STATIC_CACHE = "orders-site-static-v179";
 const BADGE_COUNT_KEY = "/badge-count";
 const SHELL_UPDATED_KEY = "/shell-updated";
 
