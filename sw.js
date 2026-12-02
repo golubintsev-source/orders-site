@@ -8,8 +8,8 @@
  * API не кэшируем.
  */
 const BADGE_CACHE = "orders-site-badge-v1";
-// v177: push в фоне нельзя подавлять по устаревшему состоянию чата.
-const STATIC_CACHE = "orders-site-static-v177";
+// v178: при росте стоимости переносим получателя оплаченного остатка в предоплату.
+const STATIC_CACHE = "orders-site-static-v178";
 const BADGE_COUNT_KEY = "/badge-count";
 const SHELL_UPDATED_KEY = "/shell-updated";
 

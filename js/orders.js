@@ -67,6 +67,7 @@ import { ORDER_TABLE_FIELD_KEYS } from "./order-cell-highlights.js";
 import { orderHasActiveTask, applyOrderTaskHighlightsInDom } from "./order-task-links.js";
 import {
   overlayHistorySnapshotWithParticipants,
+  prepaymentRecipientAfterCostIncrease,
   prepaymentRequiresRecipient,
   recoverLostMoneyRecipientsInOrderData,
   shouldLockKassaBeznalRecipientSelect,
@@ -2282,8 +2283,18 @@ export function updateRemainingFromCostAndPrepayment() {
   if (state.editingOrderId) prepaymentEl.value = formatOrderFormNumberValue(received, ORDER_FORM_NUMERIC_FIELD_DECIMALS.prepayment);
   const remaining = amount - received;
   remainingEl.value = formatOrderFormNumberValue(remaining, ORDER_FORM_NUMERIC_FIELD_DECIMALS.remaining_amount);
-  if (state.editingOrderId && remaining > 0 && document.getElementById("remaining_to")?.value) {
-    document.getElementById("remaining_to").value = "";
+  if (state.editingOrderId && remaining > 0) {
+    const prepaymentToEl = document.getElementById("prepayment_to");
+    if (received > 0 && prepaymentToEl && !String(prepaymentToEl.value || "").trim()) {
+      const carriedRecipient = prepaymentRecipientAfterCostIncrease(
+        state.initialOrderSums?.prepayment,
+        state.initialOrderParticipants?.prepayment_to,
+        state.initialOrderParticipants?.remaining_to,
+      );
+      if (carriedRecipient) ensureSelectValue(prepaymentToEl, carriedRecipient);
+    }
+    const remainingToEl = document.getElementById("remaining_to");
+    if (remainingToEl?.value) remainingToEl.value = "";
   }
   updatePaidField();
 }

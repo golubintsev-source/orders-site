@@ -28,6 +28,27 @@ export function prepaymentRequiresRecipient(rawAmount) {
 }
 
 /**
+ * При увеличении стоимости полностью оплаченного заказа прежний «остаток»
+ * становится предоплатой. Если отдельной предоплаты раньше не было, переносим
+ * её получателя из «Кому остаток» в «Кому предоплата».
+ */
+export function prepaymentRecipientAfterCostIncrease(
+  initialPrepayment,
+  initialPrepaymentTo,
+  initialRemainingTo,
+) {
+  const existingRecipient = trimRecipient(initialPrepaymentTo);
+  if (existingRecipient) return existingRecipient;
+  const normalized = String(initialPrepayment ?? "")
+    .trim()
+    .replace(/[\s\u00A0\u202F]/g, "")
+    .replace(",", ".");
+  const amount = normalized ? Number(normalized) : 0;
+  if (!Number.isFinite(amount) || amount !== 0) return "";
+  return trimRecipient(initialRemainingTo);
+}
+
+/**
  * Для ролей без права выбирать «Касса»/«Безнал» уже записанное значение
  * в «Кому предоплата» / «Кому остаток» нельзя менять — select неактивен.
  */

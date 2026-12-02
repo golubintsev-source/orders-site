@@ -1,9 +1,11 @@
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import {
   recipientSelectLostStoredValue,
   recoverLostRecipientFormValue,
   overlayHistorySnapshotWithParticipants,
   prepaymentRequiresRecipient,
+  prepaymentRecipientAfterCostIncrease,
   recoverLostMoneyRecipientsInOrderData,
   shouldLockKassaBeznalRecipientSelect,
   preserveLockedKassaBeznalRecipient,
@@ -15,6 +17,13 @@ assert.equal(prepaymentRequiresRecipient("  0  "), false);
 assert.equal(prepaymentRequiresRecipient(""), false);
 assert.equal(prepaymentRequiresRecipient("55 214"), true);
 assert.equal(prepaymentRequiresRecipient("100,50"), true);
+
+assert.equal(prepaymentRecipientAfterCostIncrease(null, null, "Безнал"), "Безнал");
+assert.equal(prepaymentRecipientAfterCostIncrease(0, "", "Касса"), "Касса");
+assert.equal(prepaymentRecipientAfterCostIncrease("0,00", "", "Дима"), "Дима");
+assert.equal(prepaymentRecipientAfterCostIncrease(10, "", "Безнал"), "");
+assert.equal(prepaymentRecipientAfterCostIncrease(10, "Вова", "Безнал"), "Вова");
+assert.equal(prepaymentRecipientAfterCostIncrease(0, "Дима", "Безнал"), "Дима");
 
 const liteOptionsWithoutBeznal = ["", "Дима", "Вова"];
 const fullOptions = ["", "Дима", "Вова", "Безнал", "Касса"];
@@ -111,5 +120,13 @@ const adminCanClear = recoverLostMoneyRecipientsInOrderData(
   { canSelectRestricted: true },
 );
 assert.equal(adminCanClear.remaining_to, null);
+
+const ordersSource = await readFile(new URL("../js/orders.js", import.meta.url), "utf8");
+assert.match(
+  ordersSource,
+  /prepaymentRecipientAfterCostIncrease\([\s\S]*?state\.initialOrderParticipants\?\.remaining_to/,
+  "при увеличении стоимости получатель оплаченного остатка переносится в предоплату",
+);
+assert.match(ordersSource, /if \(carriedRecipient\) ensureSelectValue\(prepaymentToEl, carriedRecipient\)/);
 
 console.log("test-order-money-recipients: ok");
