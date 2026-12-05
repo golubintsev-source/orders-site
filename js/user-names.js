@@ -6,6 +6,7 @@ const EMAIL_DISPLAY_NAMES = {
   "lary_7812@mail.ru": "Кристина",
   "golubintsev@gmail.com": "Алексей",
   "golubintsev26@gmail.com": "Дима",
+  "telegin78@yandex.ru": "Анатолий",
   "finance-director@system.local": "Финансовый директор",
   "lexa@mail.ru": "Алексей",
   "animashka89": "Маша",
@@ -40,6 +41,7 @@ const DISPLAY_NAMES_GENITIVE = {
   Кристина: "Кристины",
   Алексей: "Алексея",
   Дима: "Димы",
+  Анатолий: "Анатолия",
   Маша: "Маши",
 };
 
