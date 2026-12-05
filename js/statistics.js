@@ -4,6 +4,7 @@ import { isAdmin } from "./roles.js";
 import { fetchAllSupabaseRows } from "./supabase-fetch.js";
 import { BALANCE_SNAPSHOT_PATH } from "./app-routes.js";
 import { buildStatisticsMatrix, STATISTICS_MATRIX_USERS } from "./statistics-matrix.js";
+import { displayNameByEmail } from "./user-names.js";
 
 let statisticsRows = [];
 let statisticsViewMode = "all";
@@ -134,9 +135,10 @@ function paintStatisticsTable(rows) {
     tr.className = "statistics-row";
     const displayPath = row.page_path === "/" || row.page_path === "/all" ? "/orders" : row.page_path;
     const pageLabel = row.page_title ? `${displayPath} (${row.page_title})` : displayPath;
+    const userName = displayNameByEmail(row.user_email) || "—";
     tr.innerHTML = `
       <td>${escapeHtml(formatTaskDateRu(row.created_at))}</td>
-      <td title="${escapeHtml(row.user_email || "")}">${escapeHtml(row.user_email || "—")}</td>
+      <td title="${escapeHtml(userName)}">${escapeHtml(userName)}</td>
       <td class="statistics-page-cell" title="${escapeHtml(pageLabel || "")}">${escapeHtml(displayPath || "—")}</td>
       <td>${escapeHtml(formatDevice(row))}</td>
       <td>${escapeHtml(formatOs(row))}</td>

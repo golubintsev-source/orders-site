@@ -141,7 +141,7 @@ function paintTable(rows) {
     const viewer = viewerLabel(row);
     tr.innerHTML = `
       <td>${escapeHtml(formatTaskDateRu(row.created_at))}</td>
-      <td title="${escapeHtml(row.user_email || "")}">${escapeHtml(viewer)}</td>
+      <td title="${escapeHtml(viewer)}">${escapeHtml(viewer)}</td>
       <td class="td-money"><span class="status-value">${escapeHtml(formatAmountWholeRubles(row.amount_dima))}</span></td>
       <td class="td-money"><span class="status-value">${escapeHtml(formatAmountWholeRubles(row.amount_vova))}</span></td>
       <td class="td-money"><span class="status-value">${escapeHtml(formatAmountWholeRubles(row.amount_kassa))}</span></td>

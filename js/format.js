@@ -1,3 +1,5 @@
+import { displayNameByEmail, isKnownUserDisplayName } from "./user-names.js";
+
 /** Сообщение при вводе дробной части или недопустимых символов в суммах (рубли). */
 export const MSG_SUM_INTEGER_ONLY =
   "Сумма — только целые рубли, без копеек. Не используйте точку, запятую и другие символы.";
@@ -144,12 +146,15 @@ export function formatTaskDateRu(iso) {
   return `${d.getDate()} ${months[d.getMonth()]} ${h}:${min}`;
 }
 
-/** Автор в таблицах: не более 5 символов, далее ... */
+/** Автор в таблицах: известное имя целиком, неизвестный логин — не более 5 символов. */
 export function formatTaskAuthorShort(raw) {
   if (raw == null || raw === "") return "—";
   const s = String(raw).trim();
-  if (s.length <= 5) return s;
-  return `${s.slice(0, 5)}...`;
+  const displayName = displayNameByEmail(s);
+  if (isKnownUserDisplayName(displayName)) return displayName;
+  const value = displayName || s;
+  if (value.length <= 5) return value;
+  return `${value.slice(0, 5)}...`;
 }
 
 /** Список исполнителей для таблицы задач. */

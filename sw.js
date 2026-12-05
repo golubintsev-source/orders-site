@@ -8,8 +8,8 @@
  * API не кэшируем.
  */
 const BADGE_CACHE = "orders-site-badge-v1";
-// v182: sample repeat section visits while retaining explicit access events.
-const STATIC_CACHE = "orders-site-static-v182";
+// v183: refresh user display names and replace raw login labels in the PWA.
+const STATIC_CACHE = "orders-site-static-v183";
 const BADGE_COUNT_KEY = "/badge-count";
 const SHELL_UPDATED_KEY = "/shell-updated";
 
