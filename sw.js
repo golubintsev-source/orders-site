@@ -8,8 +8,8 @@
  * API не кэшируем.
  */
 const BADGE_CACHE = "orders-site-badge-v1";
-// v183: refresh user display names and replace raw login labels in the PWA.
-const STATIC_CACHE = "orders-site-static-v183";
+// v185: обновить клиент после исправления привязки push-подписок к аккаунту.
+const STATIC_CACHE = "orders-site-static-v185";
 const BADGE_COUNT_KEY = "/badge-count";
 const SHELL_UPDATED_KEY = "/shell-updated";
 

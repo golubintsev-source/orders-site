@@ -117,18 +117,15 @@ async function saveSubscriptionToDb(sub) {
     return { ok: false, message: "Некорректная подписка" };
   }
 
-  const row = {
-    user_id: userId,
-    endpoint: keys.endpoint,
-    p256dh: keys.p256dh,
-    auth: keys.auth,
-    user_agent: navigator.userAgent || "",
-    updated_at: new Date().toISOString(),
-  };
-
-  const { error } = await supabaseClient
-    .from("push_subscriptions")
-    .upsert(row, { onConflict: "user_id,endpoint" });
+  // Один браузерный endpoint должен принадлежать только текущему пользователю.
+  // Обычный upsert по (user_id, endpoint) оставлял старую строку после смены
+  // аккаунта, поэтому устройство получало push-задачи сразу нескольких людей.
+  const { error } = await supabaseClient.rpc("claim_push_subscription", {
+    p_endpoint: keys.endpoint,
+    p_p256dh: keys.p256dh,
+    p_auth: keys.auth,
+    p_user_agent: navigator.userAgent || "",
+  });
 
   if (error) {
     console.error("push subscription save:", error);
