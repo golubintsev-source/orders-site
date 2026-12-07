@@ -8,8 +8,8 @@
  * API не кэшируем.
  */
 const BADGE_CACHE = "orders-site-badge-v1";
-// v186: добавить Анатолия в сгруппированную статистику входов.
-const STATIC_CACHE = "orders-site-static-v186";
+// v187: закрепить первый столбец мобильной таблицы статистики и убрать лишний зазор.
+const STATIC_CACHE = "orders-site-static-v187";
 const BADGE_COUNT_KEY = "/badge-count";
 const SHELL_UPDATED_KEY = "/shell-updated";
 

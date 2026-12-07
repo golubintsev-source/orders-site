@@ -1,5 +1,8 @@
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import { buildStatisticsMatrix, statisticsPageLabel, STATISTICS_MATRIX_USERS } from "../js/statistics-matrix.js";
+
+const css = await readFile(new URL("../style.css", import.meta.url), "utf8");
 
 assert.deepEqual(STATISTICS_MATRIX_USERS, ["Дима", "Лена", "Кристина", "Андрей", "Анатолий", "Вова", "Алексей"]);
 assert.equal(statisticsPageLabel("/messages?chat=abc"), "Чаты");
@@ -30,5 +33,9 @@ assert.deepEqual(matrix, [
     counts: { Дима: 2, Лена: 1, Кристина: 0, Андрей: 0, Анатолий: 0, Вова: 0, Алексей: 0 },
   },
 ]);
+
+assert.match(css, /#statisticsMatrixTable tbody td:first-child\s*\{[\s\S]*?position:\s*sticky;[\s\S]*?left:\s*0;/);
+assert.match(css, /#statisticsMatrixTable thead th:first-child,[\s\S]*?width:\s*150px;[\s\S]*?max-width:\s*150px;/);
+assert.match(css, /#statisticsMatrixTable tbody td:nth-child\(2\)\s*\{[\s\S]*?padding-left:\s*4px;/);
 
 console.log("statistics matrix tests: ok");
