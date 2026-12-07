@@ -8,8 +8,8 @@
  * API не кэшируем.
  */
 const BADGE_CACHE = "orders-site-badge-v1";
-// v185: обновить клиент после исправления привязки push-подписок к аккаунту.
-const STATIC_CACHE = "orders-site-static-v185";
+// v186: добавить Анатолия в сгруппированную статистику входов.
+const STATIC_CACHE = "orders-site-static-v186";
 const BADGE_COUNT_KEY = "/badge-count";
 const SHELL_UPDATED_KEY = "/shell-updated";
 

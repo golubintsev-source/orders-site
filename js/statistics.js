@@ -230,7 +230,7 @@ export async function loadStatistics(opts = {}) {
   }
 
   tbody.innerHTML = `<tr><td colspan="10" class="statistics-loading-cell">Загрузка…</td></tr>`;
-  if (matrixBody) matrixBody.innerHTML = `<tr><td colspan="7" class="statistics-loading-cell">Загрузка…</td></tr>`;
+  if (matrixBody) matrixBody.innerHTML = `<tr><td colspan="8" class="statistics-loading-cell">Загрузка…</td></tr>`;
   if (msg) msg.textContent = "";
 
   const { data, error } = await fetchAllSupabaseRows(() =>

@@ -1,6 +1,6 @@
 import { displayNameByEmail } from "./user-names.js";
 
-export const STATISTICS_MATRIX_USERS = ["Дима", "Лена", "Кристина", "Андрей", "Вова", "Алексей"];
+export const STATISTICS_MATRIX_USERS = ["Дима", "Лена", "Кристина", "Андрей", "Анатолий", "Вова", "Алексей"];
 
 const PAGE_LABELS = new Map([
   ["/", "Заказы"],
