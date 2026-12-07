@@ -159,6 +159,14 @@ function paintStatisticsMatrix(rows) {
   const tbody = document.querySelector("#statisticsMatrixTable tbody");
   if (!tbody) return;
 
+  const headerRow = document.querySelector("#statisticsMatrixTable thead tr");
+  if (headerRow && ![...headerRow.children].some((cell) => cell.textContent.trim() === "Анатолий")) {
+    const th = document.createElement("th");
+    th.textContent = "Анатолий";
+    const vovaHeader = [...headerRow.children].find((cell) => cell.textContent.trim() === "Вова");
+    headerRow.insertBefore(th, vovaHeader || null);
+  }
+
   const matrixRows = buildStatisticsMatrix(rows);
   tbody.innerHTML = "";
   for (const matrixRow of matrixRows) {
