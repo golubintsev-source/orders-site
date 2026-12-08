@@ -7750,6 +7750,12 @@ th {
   white-space: nowrap;
 }
 
+#ordersTable th.th-author,
+#ordersTable td.td-author {
+  min-width: 0;
+  white-space: nowrap;
+}
+
 #ordersTable td.td-delete {
   text-align: center;
   vertical-align: middle;

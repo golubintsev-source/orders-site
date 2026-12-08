@@ -131,6 +131,7 @@ const ORDERS_LIST_SELECT = [
   "construction_count",
   "order_type",
   "order_number",
+  "created_by",
   "lock_edit_for_user_lite",
   "coordinates",
 ].join(",");
@@ -1269,6 +1270,7 @@ export const ORDERS_EXCEL_HEADERS = [
   "Откосы",
   "Моск.",
   "Конс.",
+  "Автор",
   "Телефон",
 ];
 
@@ -1326,6 +1328,7 @@ export function getOrderRowValuesForExcel(order) {
     revealsText,
     order.mosquito_nets != null && order.mosquito_nets !== "" ? String(order.mosquito_nets) : "",
     order.construction_count != null && order.construction_count !== "" ? String(order.construction_count) : "",
+    order.created_by ? shortLoginByEmail(order.created_by) : "—",
     order.phone ?? "",
   ];
 }
@@ -1509,6 +1512,7 @@ export function renderOrders(orders) {
         <td>${formatRevealsDateCell(order)}</td>
         <td class="td-mosquito-nets">${order.mosquito_nets != null && order.mosquito_nets !== "" ? escapeHtml(String(order.mosquito_nets)) : ""}</td>
         <td class="td-construction-count">${order.construction_count != null && order.construction_count !== "" ? escapeHtml(String(order.construction_count)) : ""}</td>
+        <td class="td-author"><span class="status-value">${escapeHtml(order.created_by ? shortLoginByEmail(order.created_by) : "—")}</span></td>
         <td class="td-phone">${phone ? escapeHtml(phone) : ""}</td>
         <td class="td-actions td-delete">${deleteButton}</td>
       </tr>

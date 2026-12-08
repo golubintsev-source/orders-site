@@ -25,6 +25,7 @@ import {
 } from "./dom.js";
 import { ensureCropperLibs } from "./lazy-cdn.js";
 import { isImageAttachment, validateOrderPhoto } from "./order-photo-validation.js";
+import { uploadStorageObjectWithRecovery } from "./storage-upload.js";
 
 /** Выбранные к загрузке файлы; повторный выбор через «Загрузить» добавляет к списку, а не заменяет. */
 const pendingAttachments = [];
@@ -109,13 +110,13 @@ export async function uploadChatPhoto(file) {
   const pixelSize = await readImagePixelSize(fileToUpload);
 
   const uploadBody = await blobBodyForStorageUpload(fileToUpload);
-  const { error: uploadError } = await supabaseClient.storage
-    .from("order-files")
-    .upload(filePath, uploadBody, {
+  const { error: uploadError } = await uploadStorageObjectWithRecovery(() =>
+    supabaseClient.storage.from("order-files").upload(filePath, uploadBody, {
       cacheControl: "3600",
       upsert: false,
       contentType: fileToUpload.type || "application/octet-stream",
-    });
+    })
+  );
 
   if (uploadError) {
     const hint = uploadError.message ? ` (${uploadError.message})` : "";
@@ -136,11 +137,13 @@ export async function uploadChatPhoto(file) {
       const thumbExt = thumbBlob.type === "image/jpeg" ? "jpg" : "webp";
       thumbnailStoragePath = `${state.currentUser.id}/messages/${stamp}_thumb.${thumbExt}`;
       const thumbUploadBody = await blobBodyForStorageUpload(thumbBlob);
-      const { error: thumbErr } = await supabaseClient.storage.from("order-files").upload(thumbnailStoragePath, thumbUploadBody, {
-        cacheControl: "86400",
-        upsert: false,
-        contentType: thumbBlob.type || "image/webp",
-      });
+      const { error: thumbErr } = await uploadStorageObjectWithRecovery(() =>
+        supabaseClient.storage.from("order-files").upload(thumbnailStoragePath, thumbUploadBody, {
+          cacheControl: "86400",
+          upsert: false,
+          contentType: thumbBlob.type || "image/webp",
+        })
+      );
       if (thumbErr) {
         console.warn("Миниатюра сообщения не загружена:", thumbErr);
         thumbnailStoragePath = null;
