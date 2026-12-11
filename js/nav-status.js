@@ -8,8 +8,8 @@ import { fetchAllSupabaseRows } from "./supabase-fetch.js";
 import { conversationPeerFromPushData } from "./messages-sync-utils.js";
 
 let started = false;
-let taskPending = null;
-let messagePending = null;
+const taskRefresh = { uid: null, pending: null, updated: 0, dirty: true };
+const messageRefresh = { uid: null, pending: null, updated: 0, dirty: true };
 let taskRefreshTimer = null;
 let messageRefreshTimer = null;
 let taskStatusChannel = null;
@@ -19,6 +19,7 @@ let messageStatusRealtimeUid = null;
 
 const NAV_STATUS_FALLBACK_MS = 10 * 60_000;
 const NAV_STATUS_EVENT_DEBOUNCE_MS = 300;
+const NAV_STATUS_RESUME_CACHE_MS = 60_000;
 
 export async function refreshHeaderMessages() {
   if (window.__messagesStatusReady) return;
@@ -59,35 +60,49 @@ async function readLegacyUnreadCount(uid) {
   return count;
 }
 
-function refreshTaskStatus() {
-  if (taskPending) return taskPending;
-  if (document.visibilityState === "hidden") return Promise.resolve();
-  const current = Promise.resolve(refreshMyTasksNavBadge()).catch((error) => {
-    console.warn("Статус задач:", error);
+function refreshStatus(slot, load, force = false) {
+  const uid = state.currentUser?.id;
+  if (!uid || document.visibilityState === "hidden") return Promise.resolve();
+  if (slot.uid !== uid) {
+    Object.assign(slot, { uid, pending: null, updated: 0, dirty: true });
+  }
+  if (force) slot.dirty = true;
+  if (slot.pending) return slot.pending;
+  if (!slot.dirty && Date.now() - slot.updated < NAV_STATUS_RESUME_CACHE_MS) return Promise.resolve();
+  slot.dirty = false;
+  let succeeded = false;
+  const current = Promise.resolve().then(load).then(() => {
+    succeeded = true;
+    if (slot.pending === current) slot.updated = Date.now();
+  }).catch(error => {
+    console.warn("Статус навигации:", error);
+  }).finally(() => {
+    if (slot.pending !== current) return;
+    slot.pending = null;
+    if (!succeeded) { slot.updated = 0; return; }
+    if (slot.dirty && state.currentUser?.id === uid) void refreshStatus(slot, load);
   });
-  taskPending = current;
-  return current.finally(() => { if (taskPending === current) taskPending = null; });
+  slot.pending = current;
+  return current;
 }
 
-function refreshMessageStatus() {
-  if (messagePending) return messagePending;
-  if (document.visibilityState === "hidden") return Promise.resolve();
-  const current = Promise.resolve(refreshHeaderMessages()).catch((error) => {
-    console.warn("Статус сообщений:", error);
-  });
-  messagePending = current;
-  return current.finally(() => { if (messagePending === current) messagePending = null; });
+function refreshTaskStatus(force = false) {
+  return refreshStatus(taskRefresh, refreshMyTasksNavBadge, force);
 }
 
-export function refreshNavStatus() {
-  return Promise.allSettled([refreshTaskStatus(), refreshMessageStatus()]);
+function refreshMessageStatus(force = false) {
+  return refreshStatus(messageRefresh, refreshHeaderMessages, force);
+}
+
+export function refreshNavStatus(force = false) {
+  return Promise.allSettled([refreshTaskStatus(force), refreshMessageStatus(force)]);
 }
 
 function scheduleTaskStatusRefresh() {
   if (taskRefreshTimer) window.clearTimeout(taskRefreshTimer);
   taskRefreshTimer = window.setTimeout(() => {
     taskRefreshTimer = null;
-    void refreshTaskStatus();
+    void refreshTaskStatus(true);
   }, NAV_STATUS_EVENT_DEBOUNCE_MS);
 }
 
@@ -95,7 +110,7 @@ function scheduleMessageStatusRefresh() {
   if (messageRefreshTimer) window.clearTimeout(messageRefreshTimer);
   messageRefreshTimer = window.setTimeout(() => {
     messageRefreshTimer = null;
-    void refreshMessageStatus();
+    void refreshMessageStatus(true);
   }, NAV_STATUS_EVENT_DEBOUNCE_MS);
 }
 
@@ -179,7 +194,7 @@ export function initNavStatus() {
   startNavStatusRealtime();
   // Realtime — основной путь. Редкий проход нужен только как страховка после
   // потери сети, сна iOS/PWA или незаметного разрыва WebSocket.
-  window.setInterval(() => void refreshNavStatus(), NAV_STATUS_FALLBACK_MS);
+  window.setInterval(() => void refreshNavStatus(true), NAV_STATUS_FALLBACK_MS);
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState !== "visible") return;
     startNavStatusRealtime();
@@ -187,7 +202,7 @@ export function initNavStatus() {
   });
   window.addEventListener("online", () => {
     startNavStatusRealtime();
-    void refreshNavStatus();
+    void refreshNavStatus(true);
   });
   window.addEventListener("pagehide", (event) => {
     if (!event.persisted) stopNavStatusRealtime();
