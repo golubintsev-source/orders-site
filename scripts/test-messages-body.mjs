@@ -37,6 +37,28 @@ assert.match(mixed, /<span class="message-mention">@alex<\/span>/, "@name is sti
 const mentionOnly = formatMessagePlainTextHtml("@alex привет");
 assert.match(mentionOnly, /<span class="message-mention">@alex<\/span> привет/);
 
+const webLink = formatMessagePlainTextHtml("https://ozon.ru/t/rhfuZUd\nТакие ставите?");
+assert.match(webLink, /href="https:\/\/ozon\.ru\/t\/rhfuZUd"/);
+assert.match(webLink, /class="message-web-link"/);
+assert.match(webLink, /target="_blank"/);
+assert.match(webLink, /rel="noopener noreferrer"/);
+
+const wwwLink = formatMessagePlainTextHtml("Сайт www.example.com/path.");
+assert.match(wwwLink, /href="https:\/\/www\.example\.com\/path"/);
+assert.match(wwwLink, />www\.example\.com\/path<\/a>\./, "sentence punctuation stays outside the link");
+
+const queryLink = formatMessagePlainTextHtml("https://example.com/?a=1&b=2");
+assert.match(queryLink, /href="https:\/\/example\.com\/\?a=1&amp;b=2"/);
+
+const safeProtocolsOnly = formatMessagePlainTextHtml("javascript:alert(1) https://safe.example");
+assert.doesNotMatch(safeProtocolsOnly, /href="javascript:/);
+assert.match(safeProtocolsOnly, /href="https:\/\/safe\.example"/);
+
+const urlWithMentionChars = formatMessagePlainTextHtml("https://example.com/@alex user@gmail.com @alex");
+assert.match(urlWithMentionChars, />https:\/\/example\.com\/@alex<\/a>/);
+assert.match(urlWithMentionChars, /mailto:user@gmail\.com/);
+assert.match(urlWithMentionChars, /<span class="message-mention">@alex<\/span>$/);
+
 assert.equal(formatMessagePlainTextHtml(""), "");
 assert.equal(stripRecipientMentionFromBody("", "a@b.com"), "");
 
