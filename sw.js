@@ -9,7 +9,7 @@
  */
 const BADGE_CACHE = "orders-site-badge-v1";
 // v191: главное меню без прокрутки, нижняя фраза всегда видна.
-const STATIC_CACHE = "orders-site-static-v191";
+const STATIC_CACHE = "orders-site-static-v192";
 const BADGE_COUNT_KEY = "/badge-count";
 const SHELL_UPDATED_KEY = "/shell-updated";
 

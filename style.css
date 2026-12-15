@@ -372,64 +372,41 @@ h2 {
 
 /* Главное меню целиком помещается на экране вместе с нижней фразой. */
 #sectionNavDropdownPanel:not([hidden]) {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 2px;
-  width: min(500px, calc(100vw - 32px));
+  display: block;
+  width: min(290px, calc(100vw - 64px));
   max-width: none;
   max-height: none;
   overflow: visible;
-  padding: 6px;
+  padding: 4px 0;
 }
 
 #sectionNavDropdownPanel > .section-nav-dropdown-item {
-  min-height: 36px;
-  padding: 6px 8px;
-  gap: 6px;
+  min-height: 27px;
+  padding: 4px 10px;
+  gap: 8px;
   font-size: 12px;
 }
 
 #sectionNavDropdownPanel .section-nav-dropdown-item-icon { width: 17px; height: 17px; }
-#sectionNavDropdownPanel .section-nav-group,
-#sectionNavDropdownPanel .section-nav-dropdown-footer { grid-column: 1 / -1; }
-#sectionNavDropdownPanel .section-nav-group-toggle { min-height: 36px; padding: 6px 8px; font-size: 12px; }
+#sectionNavDropdownPanel .section-nav-group-toggle { min-height: 27px; padding: 4px 10px; font-size: 12px; }
 #sectionNavDropdownPanel .section-nav-group-items {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 2px;
-  margin: 0 4px 4px 17px;
+  display: block;
+  margin: 0 8px 2px 18px;
 }
 #sectionNavDropdownPanel .section-nav-group-items .section-nav-dropdown-item {
-  min-height: 36px;
-  padding: 6px;
+  min-height: 27px;
+  padding: 4px 10px;
   font-size: 12px;
   line-height: 1.2;
 }
-#sectionNavDropdownPanel .section-nav-dropdown-footer { padding: 8px 10px 6px; }
+#sectionNavDropdownPanel .section-nav-dropdown-footer { padding: 6px 10px 5px; }
 
-@media (max-width: 640px) {
-  #sectionNavDropdownPanel:not([hidden]) { left: -40px; width: calc(100vw - 32px); }
-}
-
-@media (max-height: 600px) {
-  #sectionNavDropdownPanel:not([hidden]) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-height: 740px) {
   #sectionNavDropdownPanel > .section-nav-dropdown-item,
-  #sectionNavDropdownPanel .section-nav-group-toggle { min-height: 30px; padding: 4px 6px; font-size: 11px; }
-  #sectionNavDropdownPanel .section-nav-group-items .section-nav-dropdown-item { min-height: 30px; padding: 4px; font-size: 11px; }
-  #sectionNavDropdownPanel .section-nav-dropdown-footer { padding: 4px 8px; }
-}
-
-@media (max-height: 400px) {
-  #sectionNavDropdownPanel:not([hidden]) {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    width: min(640px, calc(100vw - 32px));
-    padding: 4px;
-  }
-  #sectionNavDropdownPanel > .section-nav-dropdown-item,
-  #sectionNavDropdownPanel .section-nav-group-toggle { min-height: 27px; padding: 3px 4px; gap: 3px; font-size: 10px; }
-  #sectionNavDropdownPanel .section-nav-dropdown-item-icon { width: 14px; height: 14px; }
-  #sectionNavDropdownPanel .section-nav-group-items .section-nav-dropdown-item { min-height: 27px; padding: 3px; font-size: 10px; }
-  #sectionNavDropdownPanel .section-nav-dropdown-motivation-text { font-size: 11px; line-height: 1.2; }
+  #sectionNavDropdownPanel .section-nav-group-toggle { min-height: 23px; padding: 2px 8px; font-size: 11px; }
+  #sectionNavDropdownPanel .section-nav-group-items .section-nav-dropdown-item { min-height: 23px; padding: 2px 8px; font-size: 11px; }
+  #sectionNavDropdownPanel .section-nav-dropdown-footer { padding: 3px 8px; }
+  #sectionNavDropdownPanel .section-nav-dropdown-motivation-text { font-size: 11px; line-height: 1.25; }
 }
 
 .section-nav-group[hidden], .section-nav-group-items[hidden] { display: none !important; }
