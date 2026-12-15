@@ -29,7 +29,8 @@ test("section dropdown follows the requested order and labels", async () => {
   assert.ok(html.indexOf('id="sectionNavCurrentBtn"') < html.indexOf('class="topbar-orders-type-tools"'));
   assert.match(style, /\.topbar-orders-type-tools\s*\{[\s\S]*?margin-left: auto;/);
   assert.match(style, /#sectionNavDropdownPanel:not\(\[hidden\]\)\s*\{[\s\S]*?display: block;[\s\S]*?max-height: none;[\s\S]*?overflow: visible;/);
-  assert.match(style, /#sectionNavDropdownPanel \.section-nav-group-items\s*\{\s*display: block;/);
+  assert.match(style, /\.section-nav-dropdown-item\s*\{[\s\S]*?gap: 10px;[\s\S]*?padding: 10px 14px;[\s\S]*?font-size: 14px;/);
+  assert.match(style, /\.section-nav-dropdown-item-icon\s*\{[\s\S]*?width: 20px;[\s\S]*?height: 20px;/);
   assert.doesNotMatch(panel, /data-section="tasks-all"|>Мои задачи<\/span>/);
   assert.doesNotMatch(historyHtml, /data-section="tasks-all"/);
   assert.match(html, /id="myTasksNavBtn"/);
