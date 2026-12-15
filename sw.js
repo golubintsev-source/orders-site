@@ -8,8 +8,8 @@
  * API не кэшируем.
  */
 const BADGE_CACHE = "orders-site-badge-v1";
-// v187: закрепить первый столбец мобильной таблицы статистики и убрать лишний зазор.
-const STATIC_CACHE = "orders-site-static-v187";
+// v188: отдельная страница анализа договоров и подменю «ИИ сервисы».
+const STATIC_CACHE = "orders-site-static-v188";
 const BADGE_COUNT_KEY = "/badge-count";
 const SHELL_UPDATED_KEY = "/shell-updated";
 
@@ -169,6 +169,7 @@ const APP_SHELL_PATHS = new Set([
   "/statistics-balance",
   "/debts",
   "/contractor-checks",
+  "/contract-analysis",
   "/order-tasks",
   "/messages",
   "/voice",

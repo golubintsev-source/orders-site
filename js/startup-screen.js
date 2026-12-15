@@ -75,6 +75,7 @@
     "manager-salary": ["orders", "app_settings"],
     "route-sheet": ["orders", "app_settings"], debts: ["orders"],
     "contractor-checks": ["contractor_checks"],
+    "contract-analysis": ["contract_analyses"],
     statistics: ["site_access_logs"], "statistics-balance": ["site_access_logs"],
     settings: ["app_settings"], messages: ["user_messages", "group_chats", "group_messages"],
   };

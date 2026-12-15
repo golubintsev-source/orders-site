@@ -119,12 +119,16 @@ test("full user role can see contractor checks while limited roles cannot", asyn
     state.currentRole = role;
     assert.equal(canAccessSection("contractor-checks"), true, `${role} must have access`);
     assert.equal(isSectionHiddenFromNav("contractor-checks"), false, `${role} must see menu item`);
+    assert.equal(canAccessSection("contract-analysis"), true, `${role} must access contracts`);
+    assert.equal(isSectionHiddenFromNav("contract-analysis"), false, `${role} must see contracts`);
   }
 
   for (const role of ["user_lite", "user_shop"]) {
     state.currentRole = role;
     assert.equal(canAccessSection("contractor-checks"), false, `${role} must not have access`);
     assert.equal(isSectionHiddenFromNav("contractor-checks"), true, `${role} must not see menu item`);
+    assert.equal(canAccessSection("contract-analysis"), false, `${role} must not access contracts`);
+    assert.equal(isSectionHiddenFromNav("contract-analysis"), true, `${role} must not see contracts`);
   }
 });
 

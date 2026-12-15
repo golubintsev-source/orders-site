@@ -86,6 +86,7 @@ const SECTION_LABELS = {
   "statistics-balance": "Статистика баланса",
   debts: "Долги",
   "contractor-checks": "Проверка контрагентов",
+  "contract-analysis": "Анализ договоров",
   messages: "Чаты",
   voice: "Голосовое управление",
 };
@@ -116,6 +117,7 @@ const SECTIONS_WITH_BACK_TO_ORDERS = new Set([
   "statistics-balance",
   "debts",
   "contractor-checks",
+  "contract-analysis",
 ]);
 
 function updateBackToOrdersBtnVisibility(sectionId) {
@@ -262,9 +264,12 @@ function syncSectionNavDropdownRoleClasses() {
 
 function updateDropdownItemsVisibility(activeId) {
   syncSectionNavDropdownRoleClasses();
+  const aiGroup = document.getElementById("aiServicesNavGroup");
+  if (aiGroup) aiGroup.hidden = isSectionHiddenFromNav("contractor-checks") && isSectionHiddenFromNav("contract-analysis");
   document.querySelectorAll(".section-nav-dropdown-item").forEach((btn) => {
     const id = btn.dataset.section;
-    btn.hidden = id === activeId || isSectionHiddenFromNav(id);
+    if (!id) return;
+    btn.hidden = (id === activeId && !btn.closest(".section-nav-group-items")) || isSectionHiddenFromNav(id);
   });
 }
 
@@ -304,6 +309,10 @@ function updateOrdersSearchBtnVisibility(sectionId) {
 export function closeSectionNavDropdown() {
   const panel = document.getElementById("sectionNavDropdownPanel");
   const btn = document.getElementById("sectionNavCurrentBtn");
+  const groupItems = document.getElementById("aiServicesNavItems");
+  const groupToggle = document.getElementById("aiServicesNavToggle");
+  if (groupItems) groupItems.hidden = true;
+  groupToggle?.setAttribute("aria-expanded", "false");
   if (panel) {
     panel.hidden = true;
   }
@@ -498,6 +507,13 @@ export function initSectionNavDropdown(options = {}) {
 
   if (panel) {
     panel.addEventListener("click", (e) => e.stopPropagation());
+    document.getElementById("aiServicesNavToggle")?.addEventListener("click", () => {
+      const items = document.getElementById("aiServicesNavItems");
+      const toggle = document.getElementById("aiServicesNavToggle");
+      if (!items || !toggle) return;
+      items.hidden = !items.hidden;
+      toggle.setAttribute("aria-expanded", String(!items.hidden));
+    });
     panel.querySelectorAll(".section-nav-dropdown-item").forEach((item) => {
       item.addEventListener("click", () => {
         const id = item.dataset.section;

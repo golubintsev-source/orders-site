@@ -22,6 +22,7 @@ const BOOT_LABELS = {
   "statistics-balance": "Статистика баланса",
   debts: "Долги",
   "contractor-checks": "Проверка контрагентов",
+  "contract-analysis": "Анализ договоров",
   "order-tasks": "Задачи",
   messages: "Чаты",
   voice: "Голосовое управление",

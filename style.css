@@ -365,7 +365,16 @@ h2 {
   border-radius: 10px;
   box-shadow: 0 12px 40px rgba(0, 0, 0, 0.12);
   z-index: 1100;
+  max-height: min(78dvh, calc(100dvh - 90px));
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
+
+.section-nav-group[hidden], .section-nav-group-items[hidden] { display: none !important; }
+.section-nav-group-chevron { flex-shrink: 0; transition: transform 0.15s ease; }
+.section-nav-group-toggle[aria-expanded="true"] .section-nav-group-chevron { transform: rotate(90deg); }
+.section-nav-group-items { margin: 0 8px 4px 18px; border-left: 2px solid #dbeafe; background: #f8fafc; }
+.section-nav-group-items .section-nav-dropdown-item { padding-left: 18px; font-weight: 600; }
 
 .section-nav-dropdown-item[hidden] {
   display: none;
@@ -422,7 +431,7 @@ h2 {
 #sectionNavDropdownPanel.section-nav-dropdown-panel--user-lite .section-nav-dropdown-item[data-section="calculations"],
 #sectionNavDropdownPanel.section-nav-dropdown-panel--user-lite .section-nav-dropdown-item[data-section="all-salaries"],
 #sectionNavDropdownPanel.section-nav-dropdown-panel--user-lite .section-nav-dropdown-item[data-section="debts"],
-#sectionNavDropdownPanel.section-nav-dropdown-panel--user-lite .section-nav-dropdown-item[data-section="contractor-checks"] {
+#sectionNavDropdownPanel.section-nav-dropdown-panel--user-lite .section-nav-group {
   display: none !important;
 }
 
@@ -433,7 +442,7 @@ h2 {
 #sectionNavDropdownPanel.section-nav-dropdown-panel--user-shop .section-nav-dropdown-item[data-section="calculations"],
 #sectionNavDropdownPanel.section-nav-dropdown-panel--user-shop .section-nav-dropdown-item[data-section="all-salaries"],
 #sectionNavDropdownPanel.section-nav-dropdown-panel--user-shop .section-nav-dropdown-item[data-section="debts"],
-#sectionNavDropdownPanel.section-nav-dropdown-panel--user-shop .section-nav-dropdown-item[data-section="contractor-checks"] {
+#sectionNavDropdownPanel.section-nav-dropdown-panel--user-shop .section-nav-group {
   display: none !important;
 }
 

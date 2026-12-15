@@ -13,11 +13,12 @@ test("section dropdown follows the requested order and labels", async () => {
   const panel = html.match(/<div class="section-nav-dropdown-panel" id="sectionNavDropdownPanel"[\s\S]*?<div class="section-nav-dropdown-footer">/)?.[0] || "";
   const actual = [...panel.matchAll(/data-section="([^"]+)"/g)].map((match) => match[1]);
   const expected = [
-    "all", "new", "calculations", "all-salaries", "excess", "debts", "manager-salary", "route-sheet", "contractor-checks", "balance",
+    "all", "new", "calculations", "all-salaries", "excess", "debts", "manager-salary", "route-sheet", "contractor-checks", "contract-analysis", "balance",
     "statistics-balance", "changes-all", "statistics", "speed-test", "voice", "edit-photo", "settings",
   ];
 
   assert.deepEqual(actual, expected);
+  assert.match(panel, /id="aiServicesNavToggle"[\s\S]*?>ИИ сервисы<\/span>[\s\S]*?id="aiServicesNavItems"[\s\S]*?data-section="contractor-checks"[\s\S]*?data-section="contract-analysis"/);
   assert.match(panel, /data-section="all-salaries"[\s\S]*?>Зарплаты<\/span>/);
   assert.match(nav, /"all-salaries": "Зарплаты"/);
   assert.match(boot, /"all-salaries": "Зарплаты"/);
@@ -34,4 +35,22 @@ test("section dropdown follows the requested order and labels", async () => {
   assert.equal((html.match(/<body(?:\s|>)/gi) || []).length, 1);
   assert.equal((html.match(/id="startupScreen"/g) || []).length, 1);
   assert.equal((html.match(/id="appContainer"/g) || []).length, 1);
+});
+
+test("AI service pages have independent sections, routes and loaders", async () => {
+  const [html, routes, loader, vercel] = await Promise.all([
+    readFile(new URL("../index.html", import.meta.url), "utf8"),
+    readFile(new URL("../js/app-routes.js", import.meta.url), "utf8"),
+    readFile(new URL("../js/section-loader.js", import.meta.url), "utf8"),
+    readFile(new URL("../vercel.json", import.meta.url), "utf8"),
+  ]);
+  const checks = html.split('id="section-contractor-checks"')[1].split('id="section-contract-analysis"')[0];
+  const contracts = html.split('id="section-contract-analysis"')[1].split('id="section-edit-photo"')[0];
+  assert.match(checks, /id="contractorChecksTbody"/);
+  assert.doesNotMatch(checks, /id="contractHistoryBody"/);
+  assert.match(contracts, /id="contractHistoryBody"/);
+  assert.doesNotMatch(contracts, /id="contractorChecksTbody"/);
+  assert.match(routes, /\["\/contract-analysis", "contract-analysis"\]/);
+  assert.match(loader, /"contract-analysis": async/);
+  assert.match(vercel, /"source": "\/contract-analysis"/);
 });

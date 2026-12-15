@@ -138,10 +138,21 @@
               <svg class="section-nav-dropdown-item-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-8-4.5-8-11a8 8 0 0 1 16 0c0 6.5-8 11-8 11z"/><circle cx="12" cy="10" r="3"/></svg>
               <span class="section-nav-dropdown-item-text">Маршрутный лист</span>
             </button>
-            <button type="button" role="option" class="section-nav-dropdown-item" data-section="contractor-checks">
-              <svg class="section-nav-dropdown-item-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
-              <span class="section-nav-dropdown-item-text">Проверка контрагентов</span>
-            </button>
+            <div class="section-nav-group" id="aiServicesNavGroup">
+              <button type="button" class="section-nav-dropdown-item section-nav-group-toggle" id="aiServicesNavToggle" aria-expanded="false" aria-controls="aiServicesNavItems">
+                <svg class="section-nav-dropdown-item-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.6 5.6l2.2 2.2m8.4 8.4 2.2 2.2m0-12.8-2.2 2.2m-8.4 8.4-2.2 2.2"/><circle cx="12" cy="12" r="4"/></svg>
+                <span class="section-nav-dropdown-item-text">ИИ сервисы</span>
+                <svg class="section-nav-group-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+              </button>
+              <div id="aiServicesNavItems" class="section-nav-group-items" role="group" aria-label="ИИ сервисы" hidden>
+                <button type="button" role="option" class="section-nav-dropdown-item" data-section="contractor-checks">
+                  <span class="section-nav-dropdown-item-text">Проверка контрагентов</span>
+                </button>
+                <button type="button" role="option" class="section-nav-dropdown-item" data-section="contract-analysis">
+                  <span class="section-nav-dropdown-item-text">Анализ договоров</span>
+                </button>
+              </div>
+            </div>
             <button type="button" role="option" class="section-nav-dropdown-item" data-section="balance">
               <svg class="section-nav-dropdown-item-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
               <span class="section-nav-dropdown-item-text">Баланс</span>
@@ -2293,36 +2304,6 @@
         </div>
       </div>
 
-      <div class="card contract-analysis-card">
-        <h2>Анализ договоров</h2>
-        <p>Проверка условий с точки зрения фабрики окон и подготовка исправленного договора.</p>
-        <input type="file" id="contractFileInput" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden aria-label="Выберите договор Word" />
-        <div class="contract-analysis-actions">
-          <button type="button" id="contractUploadBtn" class="btn-primary">Загрузить договор</button>
-          <span id="contractSelectedName" aria-live="polite"></span>
-          <button type="button" id="contractAnalyzeBtn" class="btn-primary" hidden>Отправить на анализ</button>
-        </div>
-        <p id="contractAnalysisMessage" role="status" aria-live="polite"></p>
-        <div id="contractAnalysisResult" hidden></div>
-        <h3>Предыдущие анализы договоров</h3>
-        <div class="contractor-checks-table-wrap">
-          <table class="contractor-checks-table contract-history-table">
-            <thead><tr><th>Дата и время</th><th>Исходный документ</th><th>Результат анализа</th><th>Исправленный договор</th></tr></thead>
-            <tbody id="contractHistoryBody"><tr><td colspan="4">Загрузка истории…</td></tr></tbody>
-          </table>
-        </div>
-      </div>
-
-      <dialog id="contractAnalysisDialog" class="contractor-report-dialog" aria-labelledby="contractAnalysisDialogTitle">
-        <div class="contractor-report-shell">
-          <header class="contractor-report-header">
-            <h2 id="contractAnalysisDialogTitle">Анализ договора</h2>
-            <button type="button" id="contractAnalysisCloseBtn" class="contractor-report-close" aria-label="Закрыть анализ">×</button>
-          </header>
-          <div id="contractAnalysisDialogBody" class="contractor-report-body"></div>
-        </div>
-      </dialog>
-
       <dialog id="newContractorCheckDialog" class="contractor-check-form-dialog" aria-labelledby="newContractorCheckTitle">
         <form id="newContractorCheckForm" class="contractor-check-form" method="dialog">
           <header class="contractor-check-form-header">
@@ -2353,6 +2334,39 @@
           <div id="contractorReportBody" class="contractor-report-body"></div>
         </div>
       </dialog>
+    </section>
+
+    <section id="section-contract-analysis" class="content-section">
+      <div class="card contract-analysis-card">
+        <h2>Анализ договоров</h2>
+        <p>Проверка условий с точки зрения фабрики окон и подготовка исправленного договора.</p>
+        <input type="file" id="contractFileInput" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden aria-label="Выберите договор Word" />
+        <div class="contract-analysis-actions">
+          <button type="button" id="contractUploadBtn" class="btn-primary">Загрузить договор</button>
+          <span id="contractSelectedName" aria-live="polite"></span>
+          <button type="button" id="contractAnalyzeBtn" class="btn-primary" hidden>Отправить на анализ</button>
+        </div>
+        <p id="contractAnalysisMessage" role="status" aria-live="polite"></p>
+        <div id="contractAnalysisResult" hidden></div>
+        <h3>Предыдущие анализы договоров</h3>
+        <div class="contractor-checks-table-wrap">
+          <table class="contractor-checks-table contract-history-table">
+            <thead><tr><th>Дата и время</th><th>Исходный документ</th><th>Результат анализа</th><th>Исправленный договор</th></tr></thead>
+            <tbody id="contractHistoryBody"><tr><td colspan="4">Загрузка истории…</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+      <dialog id="contractAnalysisDialog" class="contractor-report-dialog" aria-labelledby="contractAnalysisDialogTitle">
+        <div class="contractor-report-shell">
+          <header class="contractor-report-header">
+            <h2 id="contractAnalysisDialogTitle">Анализ договора</h2>
+            <button type="button" id="contractAnalysisCloseBtn" class="contractor-report-close" aria-label="Закрыть анализ">×</button>
+          </header>
+          <div id="contractAnalysisDialogBody" class="contractor-report-body"></div>
+        </div>
+      </dialog>
+
     </section>
 
     <section id="section-edit-photo" class="content-section">
