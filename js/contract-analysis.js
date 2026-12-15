@@ -23,7 +23,7 @@ function dateTime(value) {
 
 function report(row) {
   const article = document.createElement('article');
-  article.className = 'contractor-report-article';
+  article.className = 'contractor-report-article contract-analysis-report';
   const heading = document.createElement('h2');
   heading.textContent = `Анализ: ${row.original_name}`;
   const time = document.createElement('p');
@@ -33,21 +33,21 @@ function report(row) {
   const table = document.createElement('table');
   const head = document.createElement('thead');
   const headerRow = document.createElement('tr');
-  for (const name of ['Выявленные проблемы и риски', 'Предложения по исправлению']) {
+  for (const name of ['Выявленные проблемы и риски', 'Предложения по исправлению', 'Почему это выгодно фабрике окон']) {
     const th = document.createElement('th'); th.textContent = name; headerRow.append(th);
   }
   head.append(headerRow);
   const body = document.createElement('tbody');
   for (const finding of Array.isArray(row.findings) ? row.findings : []) {
     const tr = document.createElement('tr');
-    for (const value of [finding.problem, finding.proposal]) {
+    for (const value of [finding.problem, finding.proposal, finding.benefit || 'Объяснение не сохранено в этом анализе']) {
       const td = document.createElement('td'); td.textContent = value || ''; tr.append(td);
     }
     body.append(tr);
   }
   if (!body.children.length) {
     const tr = document.createElement('tr'); const td = document.createElement('td');
-    td.colSpan = 2; td.textContent = 'Замечаний не обнаружено'; tr.append(td); body.append(tr);
+    td.colSpan = 3; td.textContent = 'Замечаний не обнаружено'; tr.append(td); body.append(tr);
   }
   table.append(head, body); wrap.append(table); article.append(heading, time, wrap);
   const actions = document.createElement('div');

@@ -11058,6 +11058,25 @@ body.contractor-report-open {
   background: #f8fafc;
 }
 
+.contract-analysis-report { width: min(1440px, 100%); box-sizing: border-box; }
+.contract-analysis-report .contractor-report-table-wrap table {
+  min-width: 1050px;
+  table-layout: fixed;
+  -webkit-text-size-adjust: 100%;
+}
+.contract-analysis-report .contractor-report-table-wrap th,
+.contract-analysis-report .contractor-report-table-wrap td {
+  width: 31%;
+  font-size: 14px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  text-overflow: clip;
+  overflow: visible;
+}
+.contract-analysis-report .contractor-report-table-wrap th:first-child,
+.contract-analysis-report .contractor-report-table-wrap td:first-child { width: 38%; }
+
 .contractor-report-sources {
   color: #64748b;
   font-size: 14px;
