@@ -8,8 +8,8 @@
  * API не кэшируем.
  */
 const BADGE_CACHE = "orders-site-badge-v1";
-// v190: просмотр исправленного договора внутри PWA.
-const STATIC_CACHE = "orders-site-static-v190";
+// v191: главное меню без прокрутки, нижняя фраза всегда видна.
+const STATIC_CACHE = "orders-site-static-v191";
 const BADGE_COUNT_KEY = "/badge-count";
 const SHELL_UPDATED_KEY = "/shell-updated";
 

@@ -28,6 +28,8 @@ test("section dropdown follows the requested order and labels", async () => {
   assert.match(boot, /statistics: "Статистика входов"/);
   assert.ok(html.indexOf('id="sectionNavCurrentBtn"') < html.indexOf('class="topbar-orders-type-tools"'));
   assert.match(style, /\.topbar-orders-type-tools\s*\{[\s\S]*?margin-left: auto;/);
+  assert.match(style, /#sectionNavDropdownPanel:not\(\[hidden\]\)\s*\{[\s\S]*?grid-template-columns: repeat\(2, minmax\(0, 1fr\)\);[\s\S]*?max-height: none;[\s\S]*?overflow: visible;/);
+  assert.match(style, /#sectionNavDropdownPanel \.section-nav-group,\s*#sectionNavDropdownPanel \.section-nav-dropdown-footer\s*\{ grid-column: 1 \/ -1; \}/);
   assert.doesNotMatch(panel, /data-section="tasks-all"|>Мои задачи<\/span>/);
   assert.doesNotMatch(historyHtml, /data-section="tasks-all"/);
   assert.match(html, /id="myTasksNavBtn"/);
