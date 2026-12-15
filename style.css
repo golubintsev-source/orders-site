@@ -10814,6 +10814,9 @@ th {
 .contract-analysis-card #contractAnalysisResult { margin: 20px 0; }
 .contract-analysis-link { padding: 0; border: 0; background: none; color: #2563eb; font: inherit; text-align: left; text-decoration: underline; cursor: pointer; overflow-wrap: anywhere; }
 .contract-analysis-link:hover { color: #1d4ed8; }
+.contract-document-actions, .contract-document-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; }
+.contract-document-preview { white-space: pre-wrap; overflow-wrap: anywhere; }
+.contract-document-toolbar { justify-content: flex-end; }
 .contract-history-table { min-width: 680px; }
 .contract-history-table th, .contract-history-table td { width: auto !important; min-width: 125px; white-space: normal !important; text-align: left !important; }
 .contract-history-table th:last-child, .contract-history-table td:last-child { padding-left: 14px; }

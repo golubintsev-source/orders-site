@@ -6,6 +6,9 @@ let rows = [];
 let poll = null;
 let activeId = null;
 let clientPromise;
+let previewRow = null;
+let previewFocus = null;
+let previewGeneration = 0;
 const element = id => document.getElementById(id);
 const client = () => (clientPromise ||= import('./config.js').then(m => m.supabaseClient));
 const message = value => { if (element('contractAnalysisMessage')) element('contractAnalysisMessage').textContent = value; };
@@ -46,22 +49,33 @@ function report(row) {
     td.colSpan = 2; td.textContent = 'Замечаний не обнаружено'; tr.append(td); body.append(tr);
   }
   table.append(head, body); wrap.append(table); article.append(heading, time, wrap);
-  const link = document.createElement('button');
-  link.type = 'button'; link.className = 'contract-analysis-link';
-  link.textContent = 'Скачать исправленный договор (.docx)';
-  link.addEventListener('click', () => void download(row, 'revised'));
-  article.append(link);
+  const actions = document.createElement('div');
+  actions.className = 'contract-document-actions';
+  const preview = document.createElement('button');
+  preview.type = 'button'; preview.className = 'contract-analysis-link';
+  preview.textContent = 'Просмотреть исправленный договор';
+  preview.addEventListener('click', () => void openDocumentPreview(row));
+  const downloadButton = document.createElement('button');
+  downloadButton.type = 'button'; downloadButton.className = 'contract-analysis-link';
+  downloadButton.textContent = 'Скачать .docx';
+  downloadButton.addEventListener('click', () => void download(row, 'revised'));
+  actions.append(preview, downloadButton);
+  article.append(actions);
   return article;
+}
+
+async function getDocumentBlob(row, kind) {
+  const supabase = await client();
+  const path = kind === 'original' ? row.original_path : row.revised_path;
+  if (!path) throw new Error('Документ не найден');
+  const { data, error } = await supabase.storage.from(BUCKET).download(path);
+  if (error) throw error;
+  return data;
 }
 
 async function download(row, kind) {
   try {
-    const supabase = await client();
-    const path = kind === 'original' ? row.original_path : row.revised_path;
-    if (!path) return;
-    const { data, error } = await supabase.storage.from(BUCKET).download(path);
-    if (error) throw error;
-    const url = URL.createObjectURL(data);
+    const url = URL.createObjectURL(await getDocumentBlob(row, kind));
     const anchor = document.createElement('a');
     anchor.href = url;
     anchor.download = kind === 'original' ? row.original_name : `Исправленный_${row.original_name}`;
@@ -70,6 +84,35 @@ async function download(row, kind) {
   } catch (error) {
     console.error('contract-analysis download:', error);
     message('Не удалось скачать документ. Попробуйте ещё раз.');
+  }
+}
+
+async function openDocumentPreview(row) {
+  const dialog = element('contractDocumentDialog');
+  const body = element('contractDocumentBody');
+  if (!dialog || !body || !row.revised_path) return;
+  const generation = ++previewGeneration;
+  previewRow = row;
+  previewFocus = document.activeElement;
+  element('contractDocumentDialogTitle').textContent = `Исправленный договор: ${row.original_name}`;
+  body.textContent = 'Загружаем договор для просмотра…';
+  dialog.showModal();
+  document.body.classList.add('contractor-report-open');
+  element('contractDocumentCloseBtn').focus();
+  try {
+    const blob = await getDocumentBlob(row, 'revised');
+    const { readContractDocx } = await import('./contract-document-preview.js');
+    const content = await readContractDocx(blob);
+    if (generation !== previewGeneration || !dialog.open) return;
+    const article = document.createElement('article');
+    article.className = 'contractor-report-article contract-document-preview';
+    article.textContent = content;
+    body.replaceChildren(article);
+    body.scrollTop = 0;
+  } catch (error) {
+    if (generation !== previewGeneration || !dialog.open) return;
+    console.error('contract preview:', error);
+    body.textContent = 'Не удалось открыть документ для просмотра. Вы можете скачать файл .docx.';
   }
 }
 
@@ -110,11 +153,18 @@ function render() {
     }
     const revised = document.createElement('td');
     if (row.status === 'ready' && row.revised_path) {
+      const preview = document.createElement('button');
+      preview.type = 'button'; preview.className = 'contract-analysis-link';
+      preview.textContent = 'Просмотреть';
+      preview.addEventListener('click', () => void openDocumentPreview(row));
       const corrected = document.createElement('button');
       corrected.type = 'button'; corrected.className = 'contract-analysis-link';
       corrected.textContent = 'Скачать .docx';
       corrected.addEventListener('click', () => void download(row, 'revised'));
-      revised.append(corrected);
+      const actions = document.createElement('div');
+      actions.className = 'contract-document-actions';
+      actions.append(preview, corrected);
+      revised.append(actions);
     } else revised.textContent = '—';
     tr.append(date, source, result, revised); history.append(tr);
   }
@@ -225,6 +275,19 @@ export function initContractAnalysis() {
   element('contractAnalysisCloseBtn').addEventListener('click', () => dialog.close());
   dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
   dialog.addEventListener('close', () => document.body.classList.remove('contractor-report-open'));
+  const documentDialog = element('contractDocumentDialog');
+  element('contractDocumentCloseBtn').addEventListener('click', () => documentDialog.close());
+  element('contractDocumentDownloadBtn').addEventListener('click', () => {
+    if (previewRow) void download(previewRow, 'revised');
+  });
+  documentDialog.addEventListener('click', event => { if (event.target === documentDialog) documentDialog.close(); });
+  documentDialog.addEventListener('close', () => {
+    ++previewGeneration;
+    previewRow = null;
+    if (!dialog.open) document.body.classList.remove('contractor-report-open');
+    if (previewFocus?.isConnected) previewFocus.focus();
+    previewFocus = null;
+  });
 }
 
 export function leaveContractAnalysis() { clearTimeout(poll); poll = null; }

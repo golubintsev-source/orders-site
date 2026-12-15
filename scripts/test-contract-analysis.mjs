@@ -1,8 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
+import { readFile } from 'node:fs/promises';
 const require = createRequire(import.meta.url);
 const mammoth = require('mammoth');
+const browserMammoth = require('../js/vendor/mammoth.browser.min.js');
 const { validateResult, buildDocument } = require('../server/contract-analysis.js');
 
 test('revised Word document contains the full amended text', async () => {
@@ -18,9 +20,22 @@ test('revised Word document contains the full amended text', async () => {
   assert.match(text, /Цена товара 1000 рублей/);
   assert.match(text, /Уточнить срок поставки/);
   assert.equal(result.findings[0].problem, 'Не указан срок поставки');
+  const arrayBuffer = buffer.buffer.slice(buffer.byteOffset, buffer.byteOffset + buffer.byteLength);
+  const previewText = (await browserMammoth.extractRawText({ arrayBuffer })).value;
+  assert.match(previewText, /Уточнить срок поставки/);
 });
 
 test('truncated model output is rejected rather than offered as a corrected contract', () => {
   assert.throws(() => validateResult({ findings: [], revised_contract: 'Краткое резюме' }, 'Договор. '.repeat(100)), /слишком короткий/);
   assert.throws(() => validateResult({ findings: [{ problem: 'Риск' }], revised_contract: 'Договор. '.repeat(100) }, 'Договор. '.repeat(100)), /Неполный/);
+});
+
+test('corrected document offers inline preview and a separate Word download', async () => {
+  const [html, source] = await Promise.all([
+    readFile(new URL('../index.html', import.meta.url), 'utf8'),
+    readFile(new URL('../js/contract-analysis.js', import.meta.url), 'utf8'),
+  ]);
+  assert.match(html, /id="contractDocumentDialog"/);
+  assert.match(source, /preview\.textContent = 'Просмотреть исправленный договор'/);
+  assert.match(source, /downloadButton\.textContent = 'Скачать \.docx'/);
 });

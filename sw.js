@@ -8,8 +8,8 @@
  * API не кэшируем.
  */
 const BADGE_CACHE = "orders-site-badge-v1";
-// v189: история изменения фото и третья страница в меню «ИИ сервисы».
-const STATIC_CACHE = "orders-site-static-v189";
+// v190: просмотр исправленного договора внутри PWA.
+const STATIC_CACHE = "orders-site-static-v190";
 const BADGE_COUNT_KEY = "/badge-count";
 const SHELL_UPDATED_KEY = "/shell-updated";
 
@@ -28,6 +28,7 @@ const PRECACHE_URLS = [
   "/js/performance-monitor.js",
   "/js/chat-boot.js",
   "/js/vendor/supabase.js",
+  "/js/vendor/mammoth.browser.min.js",
   "/js/boot-route.js",
   "/js/main.js?v=48",
   "/js/config.js",
