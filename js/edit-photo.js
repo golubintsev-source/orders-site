@@ -5,10 +5,13 @@ let originalFile = null;
 let originalUrl = null;
 let resultUrl = null;
 let running = false;
+let historyTimer = null;
+const HISTORY_BUCKET = "photo-edit-attempts";
 
 const byId = (id) => document.getElementById(id);
 
 function clearResult() {
+  if (resultUrl?.startsWith("blob:")) URL.revokeObjectURL(resultUrl);
   resultUrl = null;
   byId("editPhotoResult").hidden = true;
   byId("editPhotoGenerated").removeAttribute("src");
@@ -93,20 +96,32 @@ async function generatePhoto() {
   byId("editPhotoGenerate").disabled = true;
   byId("editPhotoRemove").disabled = true;
   byId("editPhotoProgress").hidden = false;
+  let attemptId = null;
   try {
-    const [{ data, error }, image] = await Promise.all([
-      supabaseClient.auth.getSession(), fileToJpegDataUrl(originalFile),
-    ]);
+    const { data, error } = await supabaseClient.auth.getSession();
     if (error || !data?.session?.access_token) throw new Error("unauthorized");
+    attemptId = crypto.randomUUID();
+    const sourcePath = `${attemptId}/source.jpg`;
+    const { error: insertError } = await supabaseClient.from("photo_edit_attempts")
+      .insert({ id: attemptId, prompt, source_path: sourcePath });
+    if (insertError) throw insertError;
+    const image = await fileToJpegDataUrl(originalFile);
+    const source = await (await fetch(image)).blob();
+    const { error: uploadError } = await supabaseClient.storage.from(HISTORY_BUCKET)
+      .upload(sourcePath, source, { contentType: "image/jpeg", upsert: false });
+    if (uploadError) throw uploadError;
     const response = await fetch("/api/voice-assistant?mode=image-edit", {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${data.session.access_token}` },
-      body: JSON.stringify({ image, prompt }),
+      body: JSON.stringify({ attemptId }),
     });
     if (!response.ok) throw new Error(`image_edit_${response.status}`);
     const payload = await response.json();
-    if (!/^data:image\/jpeg;base64,/.test(payload.image || "")) throw new Error("invalid_image_response");
-    resultUrl = payload.image;
+    if (payload.resultPath !== `${attemptId}/result.jpg`) throw new Error("invalid_image_response");
+    const { data: generated, error: downloadError } = await supabaseClient.storage.from(HISTORY_BUCKET)
+      .download(payload.resultPath);
+    if (downloadError) throw downloadError;
+    resultUrl = URL.createObjectURL(generated);
     byId("editPhotoGenerated").src = resultUrl;
     byId("editPhotoCost").textContent = Number.isFinite(payload.costRub)
       ? `Стоимость создания: ≈ ${new Intl.NumberFormat("ru-RU", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(payload.costRub)} ₽`
@@ -115,13 +130,85 @@ async function generatePhoto() {
     byId("editPhotoResult").hidden = false;
   } catch (error) {
     console.error("Image edit:", error);
+    if (attemptId) {
+      try {
+        await supabaseClient.from("photo_edit_attempts").update({
+          status: "error", error_message: "Не удалось загрузить или изменить фото", completed_at: new Date().toISOString(),
+        }).eq("id", attemptId).eq("status", "pending");
+      } catch (saveError) { console.warn("Image edit failure status:", saveError); }
+    }
     setError("Сгенерировать не получилось, повторите попытку");
   } finally {
+    void loadEditPhotoHistory();
     running = false;
     byId("editPhotoGenerate").disabled = false;
     byId("editPhotoRemove").disabled = false;
     byId("editPhotoProgress").hidden = true;
   }
+}
+
+function historyPhoto(cell, url, label) {
+  if (!url) { cell.textContent = "—"; return; }
+  const link = document.createElement("a");
+  link.href = url; link.target = "_blank"; link.rel = "noopener noreferrer";
+  link.setAttribute("aria-label", label);
+  const img = document.createElement("img");
+  img.src = url; img.alt = label; img.loading = "lazy";
+  link.append(img); cell.append(link);
+}
+
+export async function loadEditPhotoHistory() {
+  const body = byId("editPhotoHistoryBody");
+  if (!body) return;
+  clearTimeout(historyTimer);
+  historyTimer = null;
+  try {
+    const { data, error } = await supabaseClient.from("photo_edit_attempts")
+      .select("id,created_at,prompt,source_path,result_path,status,error_message")
+      .order("created_at", { ascending: false });
+    if (error) throw error;
+    const rows = data || [];
+    const paths = rows.flatMap(row => [row.source_path, row.result_path].filter(Boolean));
+    const urls = new Map();
+    if (paths.length) {
+      const { data: signed, error: signedError } = await supabaseClient.storage.from(HISTORY_BUCKET)
+        .createSignedUrls(paths, 3600);
+      if (signedError) throw signedError;
+      signed?.forEach((item, index) => { if (item?.signedUrl) urls.set(paths[index], item.signedUrl); });
+    }
+    body.replaceChildren();
+    if (!rows.length) {
+      const row = document.createElement("tr"); const cell = document.createElement("td");
+      cell.colSpan = 5; cell.textContent = "Попыток изменения фото пока нет"; row.append(cell); body.append(row);
+    }
+    const dateFormat = new Intl.DateTimeFormat("ru-RU", {
+      day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit",
+    });
+    for (const item of rows) {
+      const row = document.createElement("tr");
+      const date = document.createElement("td"); date.textContent = dateFormat.format(new Date(item.created_at));
+      const source = document.createElement("td"); historyPhoto(source, urls.get(item.source_path), "Исходное фото");
+      const promptCell = document.createElement("td"); promptCell.textContent = item.prompt;
+      const result = document.createElement("td"); historyPhoto(result, urls.get(item.result_path), "Результирующее фото");
+      const status = document.createElement("td");
+      status.textContent = ({ pending: "Ожидание", working: "В работе", success: "Успешно", error: "Неуспешно" })[item.status] || "—";
+      if (item.error_message) status.title = item.error_message;
+      row.append(date, source, promptCell, result, status); body.append(row);
+    }
+    byId("editPhotoHistoryMessage").textContent = "";
+    if (byId("section-edit-photo")?.classList.contains("active") &&
+        rows.some(item => item.status === "pending" || item.status === "working")) {
+      historyTimer = setTimeout(loadEditPhotoHistory, 5000);
+    }
+  } catch (error) {
+    console.error("Image edit history:", error);
+    byId("editPhotoHistoryMessage").textContent = "Не удалось загрузить историю изменений фото.";
+  }
+}
+
+export function leaveEditPhotoSection() {
+  clearTimeout(historyTimer);
+  historyTimer = null;
 }
 
 async function sharePhoto() {

@@ -265,7 +265,7 @@ function syncSectionNavDropdownRoleClasses() {
 function updateDropdownItemsVisibility(activeId) {
   syncSectionNavDropdownRoleClasses();
   const aiGroup = document.getElementById("aiServicesNavGroup");
-  if (aiGroup) aiGroup.hidden = isSectionHiddenFromNav("contractor-checks") && isSectionHiddenFromNav("contract-analysis");
+  if (aiGroup) aiGroup.hidden = ["contractor-checks", "contract-analysis", "edit-photo"].every(isSectionHiddenFromNav);
   document.querySelectorAll(".section-nav-dropdown-item").forEach((btn) => {
     const id = btn.dataset.section;
     if (!id) return;

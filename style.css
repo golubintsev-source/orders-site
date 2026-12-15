@@ -12458,6 +12458,12 @@ html.keyboard-open .voice-composer {
 .edit-photo-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 .edit-photo-cost { margin: 0 0 14px; font-weight: 600; }
 .edit-photo-actions a { text-decoration: none; display: inline-block; }
+.edit-photo-history { margin-top: 30px; padding-top: 20px; border-top: 1px solid #e2e8f0; }
+.edit-photo-history-table { min-width: 780px; }
+.edit-photo-history-table th, .edit-photo-history-table td { width: auto !important; min-width: 120px; text-align: left !important; white-space: normal !important; }
+.edit-photo-history-table td:nth-child(3) { min-width: 240px; white-space: pre-wrap !important; overflow-wrap: anywhere; }
+.edit-photo-history-table img { display: block; width: 84px; height: 84px; border-radius: 8px; object-fit: cover; }
+.edit-photo-history-table a:focus-visible { outline: 3px solid #2563eb; outline-offset: 2px; }
 .edit-photo-error { color: #b42318; margin: 16px 0 0; }
 .edit-photo-progress { margin-top: 20px; }
 .edit-photo-progress p { margin: 0 0 10px; }

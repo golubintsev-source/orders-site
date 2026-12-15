@@ -8,8 +8,8 @@
  * API не кэшируем.
  */
 const BADGE_CACHE = "orders-site-badge-v1";
-// v188: отдельная страница анализа договоров и подменю «ИИ сервисы».
-const STATIC_CACHE = "orders-site-static-v188";
+// v189: история изменения фото и третья страница в меню «ИИ сервисы».
+const STATIC_CACHE = "orders-site-static-v189";
 const BADGE_COUNT_KEY = "/badge-count";
 const SHELL_UPDATED_KEY = "/shell-updated";
 

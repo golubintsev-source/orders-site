@@ -13,12 +13,12 @@ test("section dropdown follows the requested order and labels", async () => {
   const panel = html.match(/<div class="section-nav-dropdown-panel" id="sectionNavDropdownPanel"[\s\S]*?<div class="section-nav-dropdown-footer">/)?.[0] || "";
   const actual = [...panel.matchAll(/data-section="([^"]+)"/g)].map((match) => match[1]);
   const expected = [
-    "all", "new", "calculations", "all-salaries", "excess", "debts", "manager-salary", "route-sheet", "contractor-checks", "contract-analysis", "balance",
-    "statistics-balance", "changes-all", "statistics", "speed-test", "voice", "edit-photo", "settings",
+    "all", "new", "calculations", "all-salaries", "excess", "debts", "manager-salary", "route-sheet", "contractor-checks", "contract-analysis", "edit-photo", "balance",
+    "statistics-balance", "changes-all", "statistics", "speed-test", "voice", "settings",
   ];
 
   assert.deepEqual(actual, expected);
-  assert.match(panel, /id="aiServicesNavToggle"[\s\S]*?>ИИ сервисы<\/span>[\s\S]*?id="aiServicesNavItems"[\s\S]*?data-section="contractor-checks"[\s\S]*?data-section="contract-analysis"/);
+  assert.match(panel, /id="aiServicesNavToggle"[\s\S]*?>ИИ сервисы<\/span>[\s\S]*?id="aiServicesNavItems"[\s\S]*?data-section="contractor-checks"[\s\S]*?data-section="contract-analysis"[\s\S]*?data-section="edit-photo"/);
   assert.match(panel, /data-section="all-salaries"[\s\S]*?>Зарплаты<\/span>/);
   assert.match(nav, /"all-salaries": "Зарплаты"/);
   assert.match(boot, /"all-salaries": "Зарплаты"/);

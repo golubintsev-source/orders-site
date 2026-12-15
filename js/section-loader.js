@@ -132,7 +132,7 @@ const lifecycle = createSectionLifecycle({
   },
   "edit-photo": async () => {
     const m = await import("./edit-photo.js");
-    return { init: m.initEditPhotoSection };
+    return { init: m.initEditPhotoSection, load: m.loadEditPhotoHistory, leave: m.leaveEditPhotoSection };
   },
   "speed-test": async () => {
     const m = await import("./speed-test.js");

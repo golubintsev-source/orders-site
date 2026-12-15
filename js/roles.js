@@ -108,7 +108,7 @@ export function canExportOrdersToExcel() {
 export function canAccessSection(sectionId) {
   if (sectionId === "excess") return canAccessExcesses();
   if (sectionId === "debts") return canAccessDebts();
-  if (sectionId === "contractor-checks" || sectionId === "contract-analysis") return canAccessContractorChecks();
+  if (sectionId === "contractor-checks" || sectionId === "contract-analysis" || sectionId === "edit-photo") return canAccessContractorChecks();
   if (sectionId === "orders-excel") return canExportOrdersToExcel();
   if (isUserShop()) {
     return (
