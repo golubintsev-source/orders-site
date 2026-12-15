@@ -5,7 +5,14 @@ import { readFile } from 'node:fs/promises';
 const require = createRequire(import.meta.url);
 const mammoth = require('mammoth');
 const browserMammoth = require('../js/vendor/mammoth.browser.min.js');
-const { validateResult, buildDocument } = require('../server/contract-analysis.js');
+const { validateResult, buildDocument, ANALYSIS_SYSTEM_PROMPT } = require('../server/contract-analysis.js');
+
+test('analysis asks for absent clauses and includes proposed clauses in the revision', () => {
+  assert.match(ANALYSIS_SYSTEM_PROMPT, /условий в договоре вообще нет/);
+  assert.match(ANALYSIS_SYSTEM_PROMPT, /Каждое важное отсутствующее условие отрази отдельным объектом findings/);
+  assert.match(ANALYSIS_SYSTEM_PROMPT, /Все предложенные новые пункты включи в логичные разделы полного revised_contract/);
+  assert.match(ANALYSIS_SYSTEM_PROMPT, /не добавляй не относящиеся к конкретному договору условия/);
+});
 
 test('revised Word document contains the full amended text', async () => {
   const original = 'ДОГОВОР ПОСТАВКИ\nЦена товара 1000 рублей.\n'.repeat(8);
