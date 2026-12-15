@@ -7,11 +7,13 @@ const mammoth = require('mammoth');
 const browserMammoth = require('../js/vendor/mammoth.browser.min.js');
 const { validateResult, buildDocument, ANALYSIS_SYSTEM_PROMPT } = require('../server/contract-analysis.js');
 
-test('analysis asks for absent clauses and includes proposed clauses in the revision', () => {
-  assert.match(ANALYSIS_SYSTEM_PROMPT, /условий в договоре вообще нет/);
-  assert.match(ANALYSIS_SYSTEM_PROMPT, /Каждое важное отсутствующее условие отрази отдельным объектом findings/);
-  assert.match(ANALYSIS_SYSTEM_PROMPT, /Все предложенные новые пункты включи в логичные разделы полного revised_contract/);
-  assert.match(ANALYSIS_SYSTEM_PROMPT, /не добавляй не относящиеся к конкретному договору условия/);
+test('analysis covers cited existing clauses, absent protections and factory interests', () => {
+  assert.match(ANALYSIS_SYSTEM_PROMPT, /ТОЧНЫЙ номер пункта\/подпункта исходного договора/);
+  assert.match(ANALYSIS_SYSTEM_PROMPT, /если нумерации нет, укажи заголовок раздела и короткий дословный фрагмент/);
+  assert.match(ANALYSIS_SYSTEM_PROMPT, /Отсутствует условие о/);
+  assert.match(ANALYSIS_SYSTEM_PROMPT, /улучшает ли она положение фабрики окон или устраняет ее реальный риск/);
+  assert.match(ANALYSIS_SYSTEM_PROMPT, /Не предлагай «уравновесить» договор или улучшить положение контрагента ради симметрии/);
+  assert.match(ANALYSIS_SYSTEM_PROMPT, /ВСЕ рекомендации из findings отражены в revised_contract/);
 });
 
 test('revised Word document contains the full amended text', async () => {
