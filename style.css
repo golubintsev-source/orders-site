@@ -10826,7 +10826,7 @@ th {
 .contract-document-toolbar { justify-content: flex-end; }
 .contract-history-table { min-width: 680px; }
 .contract-history-table th, .contract-history-table td { width: auto !important; min-width: 125px; white-space: normal !important; text-align: left !important; }
-.contract-history-table th:last-child, .contract-history-table td:last-child { padding-left: 14px; }
+.contract-history-table th:last-child, .contract-history-table td:last-child { width: 58px !important; min-width: 58px; padding-left: 8px; text-align: center !important; }
 .contract-analysis-card .contractor-report-article { width: 100%; box-sizing: border-box; }
 @media (max-width: 640px) {
   .contract-analysis-card { padding: 16px; }

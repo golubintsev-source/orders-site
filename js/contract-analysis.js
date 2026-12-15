@@ -5,6 +5,7 @@ let selectedFile = null;
 let rows = [];
 let poll = null;
 let activeId = null;
+let displayedResultId = null;
 let clientPromise;
 let previewRow = null;
 let previewFocus = null;
@@ -122,7 +123,7 @@ function render() {
   history.replaceChildren();
   if (!rows.length) {
     const tr = document.createElement('tr'); const td = document.createElement('td');
-    td.colSpan = 4; td.textContent = 'Анализов пока нет'; tr.append(td); history.append(tr);
+    td.colSpan = 5; td.textContent = 'Анализов пока нет'; tr.append(td); history.append(tr);
   }
   for (const row of rows) {
     const tr = document.createElement('tr');
@@ -166,16 +167,62 @@ function render() {
       actions.append(preview, corrected);
       revised.append(actions);
     } else revised.textContent = '—';
-    tr.append(date, source, result, revised); history.append(tr);
+    const action = document.createElement('td');
+    action.className = 'contractor-checks-action-cell';
+    const deleteButton = document.createElement('button');
+    deleteButton.type = 'button';
+    deleteButton.className = 'contractor-check-delete-btn';
+    deleteButton.setAttribute('aria-label', `Удалить анализ договора ${row.original_name}`);
+    deleteButton.title = row.status === 'working' ? 'Дождитесь завершения анализа' : 'Удалить анализ';
+    deleteButton.disabled = row.status === 'working';
+    deleteButton.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2m-9 0 1 14h8l1-14M10 10v6m4-6v6"/></svg>';
+    deleteButton.addEventListener('click', () => void deleteAnalysis(row, deleteButton));
+    action.append(deleteButton);
+    tr.append(date, source, result, revised, action); history.append(tr);
   }
   const current = rows.find(row => row.id === activeId);
   const currentResult = element('contractAnalysisResult');
   if (currentResult && current?.status === 'ready') {
     currentResult.replaceChildren(report(current)); currentResult.hidden = false;
+    displayedResultId = current.id;
     message('Анализ завершён. Исправленный договор готов.'); activeId = null;
   } else if (current?.status === 'error') {
     message(`Анализ не завершён: ${current.error_message || 'ошибка обработки'}`); activeId = null;
   }
+}
+
+async function deleteAnalysis(row, button) {
+  if (!window.confirm(`Действительно удалить анализ договора «${row.original_name}» и оба документа?`)) return;
+  button.disabled = true;
+  try {
+    const supabase = await client();
+    const { data: current, error: readError } = await supabase.from('contract_analyses')
+      .select('id,status,original_path,revised_path').eq('id', row.id).maybeSingle();
+    if (readError) throw readError;
+    if (!current) throw new Error('Анализ уже удалён');
+    if (current.status === 'working') throw new Error('Дождитесь завершения анализа');
+    const paths = [current.original_path, current.revised_path].filter(Boolean);
+    if (paths.length) {
+      const { error: storageError } = await supabase.storage.from(BUCKET).remove(paths);
+      if (storageError) throw storageError;
+    }
+    const { data: deleted, error: deleteError } = await supabase.from('contract_analyses')
+      .delete().eq('id', row.id).neq('status', 'working').select('id');
+    if (deleteError) throw deleteError;
+    if (!deleted?.length) throw new Error('Анализ не удалён: статус изменился');
+    if (activeId === row.id) activeId = null;
+    rows = rows.filter(item => item.id !== row.id);
+    const result = element('contractAnalysisResult');
+    if (result && displayedResultId === row.id) {
+      result.replaceChildren(); result.hidden = true; displayedResultId = null;
+    }
+    render();
+    message('Анализ и документы удалены.');
+  } catch (error) {
+    console.error('contract-analysis delete:', error);
+    message(`Не удалось удалить анализ: ${error?.message || 'повторите попытку'}`);
+    await loadContractAnalyses();
+  } finally { button.disabled = false; }
 }
 
 function openReport(row) {
