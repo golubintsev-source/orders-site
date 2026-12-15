@@ -95,10 +95,11 @@ const lifecycle = createSectionLifecycle({
   },
   "contractor-checks": async () => {
     const m = await import("./contractor-checks.js");
+    const contracts = await import("./contract-analysis.js");
     return {
-      init: m.initContractorChecksSection,
-      load: m.loadContractorChecks,
-      leave: m.leaveContractorChecksSection,
+      init: () => { m.initContractorChecksSection(); contracts.initContractAnalysis(); },
+      load: () => Promise.all([m.loadContractorChecks(), contracts.loadContractAnalyses()]),
+      leave: () => { m.leaveContractorChecksSection(); contracts.leaveContractAnalysis(); },
     };
   },
   statistics: async () => {

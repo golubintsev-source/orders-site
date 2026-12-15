@@ -10795,6 +10795,25 @@ th {
   color: #1d4ed8;
 }
 
+.contract-analysis-card { margin-top: 20px; padding: 20px; }
+.contract-analysis-card h2 { margin: 0 0 8px; }
+.contract-analysis-card h3 { margin: 28px 0 12px; }
+.contract-analysis-actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 18px 0; }
+.contract-analysis-actions #contractSelectedName { overflow-wrap: anywhere; }
+.contract-analysis-actions [hidden], #contractAnalysisResult[hidden] { display: none !important; }
+.contract-analysis-card #contractAnalysisMessage { min-height: 20px; color: #475569; }
+.contract-analysis-card #contractAnalysisResult { margin: 20px 0; }
+.contract-analysis-link { padding: 0; border: 0; background: none; color: #2563eb; font: inherit; text-align: left; text-decoration: underline; cursor: pointer; overflow-wrap: anywhere; }
+.contract-analysis-link:hover { color: #1d4ed8; }
+.contract-history-table { min-width: 680px; }
+.contract-history-table th, .contract-history-table td { width: auto !important; min-width: 125px; white-space: normal !important; text-align: left !important; }
+.contract-history-table th:last-child, .contract-history-table td:last-child { padding-left: 14px; }
+.contract-analysis-card .contractor-report-article { width: 100%; box-sizing: border-box; }
+@media (max-width: 640px) {
+  .contract-analysis-card { padding: 16px; }
+  .contract-analysis-actions .btn-primary { width: 100%; }
+}
+
 .contractor-checks-report-link:focus-visible,
 .contractor-report-close:focus-visible,
 .contractor-check-form-close:focus-visible,

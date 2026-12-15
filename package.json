@@ -2,6 +2,7 @@
   "name": "orders-site",
   "private": true,
   "scripts": {
+    "test:contract-analysis": "node --test scripts/test-contract-analysis.mjs",
     "test:task-attachments": "node --experimental-vm-modules scripts/test-task-attachments.mjs",
     "test:startup-screen": "node scripts/test-startup-screen.mjs",
     "test:read-requests": "node scripts/test-read-requests.mjs",
@@ -50,9 +51,8 @@
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.49.8",
+    "docx": "^9.16.2",
+    "mammoth": "^1.13.1",
     "web-push": "^3.6.7"
   }
 }
-
-
-

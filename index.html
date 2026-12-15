@@ -2293,6 +2293,36 @@
         </div>
       </div>
 
+      <div class="card contract-analysis-card">
+        <h2>Анализ договоров</h2>
+        <p>Проверка условий с точки зрения фабрики окон и подготовка исправленного договора.</p>
+        <input type="file" id="contractFileInput" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden aria-label="Выберите договор Word" />
+        <div class="contract-analysis-actions">
+          <button type="button" id="contractUploadBtn" class="btn-primary">Загрузить договор</button>
+          <span id="contractSelectedName" aria-live="polite"></span>
+          <button type="button" id="contractAnalyzeBtn" class="btn-primary" hidden>Отправить на анализ</button>
+        </div>
+        <p id="contractAnalysisMessage" role="status" aria-live="polite"></p>
+        <div id="contractAnalysisResult" hidden></div>
+        <h3>Предыдущие анализы договоров</h3>
+        <div class="contractor-checks-table-wrap">
+          <table class="contractor-checks-table contract-history-table">
+            <thead><tr><th>Дата и время</th><th>Исходный документ</th><th>Результат анализа</th><th>Исправленный договор</th></tr></thead>
+            <tbody id="contractHistoryBody"><tr><td colspan="4">Загрузка истории…</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+      <dialog id="contractAnalysisDialog" class="contractor-report-dialog" aria-labelledby="contractAnalysisDialogTitle">
+        <div class="contractor-report-shell">
+          <header class="contractor-report-header">
+            <h2 id="contractAnalysisDialogTitle">Анализ договора</h2>
+            <button type="button" id="contractAnalysisCloseBtn" class="contractor-report-close" aria-label="Закрыть анализ">×</button>
+          </header>
+          <div id="contractAnalysisDialogBody" class="contractor-report-body"></div>
+        </div>
+      </dialog>
+
       <dialog id="newContractorCheckDialog" class="contractor-check-form-dialog" aria-labelledby="newContractorCheckTitle">
         <form id="newContractorCheckForm" class="contractor-check-form" method="dialog">
           <header class="contractor-check-form-header">
