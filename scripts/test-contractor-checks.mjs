@@ -137,6 +137,9 @@ test("contractor research prompt includes the submitted company and INN", () => 
   const prompt = buildPrompt("ООО Тест", "1234567890");
 
   assert.match(prompt, /ООО Тест, ИНН 1234567890/);
+  assert.match(prompt, /не удалось подтвердить по доступным источникам/);
+  assert.match(prompt, /Не предполагай, чем именно контрагент будет заниматься/);
+  assert.doesNotMatch(prompt, /Будем закупать у них различные материалы/);
   assert.match(prompt, /судебную практику и решения/);
   assert.match(prompt, /юридические риски или жалобы/);
 
