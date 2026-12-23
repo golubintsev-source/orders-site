@@ -4506,23 +4506,11 @@ function getTriggerContext(text, caretPos) {
   return null;
 }
 
-function normalizeOrderStatus(val) {
-  if (val === "нет" || val === "оплачен" || val == null || val === "") return "Контакт с клиентом";
-  return val;
-}
-
-function isOpenOrder(order) {
-  return normalizeOrderStatus(order.payment_status) !== "Заказ закрыт";
-}
-
-function filterOrders(query, { onlyOpen = false, limit = 15 } = {}) {
+function filterOrders(query, { limit = 15 } = {}) {
   const q = (query || "").trim().toLowerCase();
-  let orders = state.allOrders || [];
-  if (onlyOpen) {
-    orders = orders.filter((order) => isOpenOrder(order) && !isOrderHiddenForCurrentRole(order));
-  }
   const out = [];
-  for (const o of orders) {
+  for (const o of state.allOrders || []) {
+    if (isOrderHiddenForCurrentRole(o)) continue;
     if (!q) {
       out.push(o);
     } else {
@@ -4656,7 +4644,7 @@ async function openOrderPicker(input) {
   syncPickerButtonStates();
   await ensureChatOrders();
   if (!isMessagesSectionActive() || activePicker !== "order") return;
-  const orders = filterOrders("", { onlyOpen: true, limit: 0 });
+  const orders = filterOrders("", { limit: 0 });
   showOrderSuggestions(mapOrderPickerItems(orders), (item) => applyOrderPick(input, item.order));
   input.focus();
 }
@@ -4687,12 +4675,12 @@ async function openAttachPhotoToOrderPicker(meta) {
 
   await ensureChatOrders();
   if (!isMessagesSectionActive()) return;
-  const orders = filterOrders("", { onlyOpen: true, limit: 0 });
+  const orders = filterOrders("", { limit: 0 });
   if (!orders.length) {
     hideSuggestions();
     const msg = document.getElementById("messagesPageMessage");
     if (msg) {
-      msg.textContent = "Нет открытых заказов для прикрепления";
+      msg.textContent = "Нет доступных заказов для прикрепления";
       msg.classList.add("messages-page-message--error");
     }
     return;
