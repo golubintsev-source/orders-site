@@ -37,8 +37,11 @@ function appendLoginLinkRow(tbody, { userId, email, loginKey }) {
   const url = buildLoginUrl(loginKey);
   const tr = document.createElement("tr");
 
+  const nameTd = document.createElement("td");
+  nameTd.textContent = displayNameByEmail(email);
+
   const emailTd = document.createElement("td");
-  emailTd.textContent = displayNameByEmail(email);
+  emailTd.textContent = email || "—";
 
   const urlTd = document.createElement("td");
   urlTd.className = "login-links-url-cell";
@@ -64,7 +67,7 @@ function appendLoginLinkRow(tbody, { userId, email, loginKey }) {
   regenBtn.dataset.userId = userId;
 
   actionsTd.append(copyBtn, regenBtn);
-  tr.append(emailTd, urlTd, actionsTd);
+  tr.append(nameTd, emailTd, urlTd, actionsTd);
   tbody.appendChild(tr);
 }
 
