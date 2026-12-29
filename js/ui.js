@@ -629,6 +629,16 @@ export function bindUIEvents() {
     const handleRowClick = (e) => {
       const tr = e.target.closest("tbody tr");
 
+      const mapButton = e.target.closest("button.orders-address-map-btn");
+      if (mapButton && ordersTable.contains(mapButton)) {
+        e.preventDefault();
+        e.stopPropagation();
+        void import("./order-address-map.js")
+          .then((map) => map.openOrderAddressMap(mapButton))
+          .catch((error) => console.warn("Не удалось открыть карту адреса:", error));
+        return;
+      }
+
       const idTd = e.target.closest("td.td-order-id");
       if (idTd) {
         e.stopPropagation();

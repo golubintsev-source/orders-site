@@ -9,7 +9,7 @@
  */
 const BADGE_CACHE = "orders-site-badge-v1";
 // Обновление меню и страницы статистики задач.
-const STATIC_CACHE = "orders-site-static-v196";
+const STATIC_CACHE = "orders-site-static-v197";
 const BADGE_COUNT_KEY = "/badge-count";
 const SHELL_UPDATED_KEY = "/shell-updated";
 
@@ -48,6 +48,8 @@ const PRECACHE_URLS = [
   "/js/autogrow-textarea.js",
   "/js/orders-cell-menu.js",
   "/js/order-cell-highlights.js",
+  "/js/order-address-map-data.js",
+  "/images/yandex-maps-pin.png",
   "/js/task-composer-markup.js",
   "/js/task-order-field-editor.js",
   "/js/user-names.js",

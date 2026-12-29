@@ -1,4 +1,5 @@
 import { supabaseClient } from "./config.js";
+import { rememberAddressPoint } from "./order-address-map-data.js";
 
 const pendingByInput = new WeakMap();
 let legacySecretMissing = false;
@@ -54,11 +55,16 @@ export async function saveNewAddressCoordinates(address, coords) {
   if (!addressKey || !coords || !Number.isFinite(coords.lat) || !Number.isFinite(coords.lon)) return false;
   try {
     const { data, error } = await supabaseClient.from("route_sheet_address_geo")
-      .select("address_key").eq("address_key", addressKey).maybeSingle();
-    if (error || data) return !error;
+      .select("address_key, lat, lon").eq("address_key", addressKey).maybeSingle();
+    if (error) return false;
+    if (data) {
+      rememberAddressPoint(addressKey, data);
+      return true;
+    }
     const { error: writeError } = await supabaseClient.from("route_sheet_address_geo")
       .insert({ address_key: addressKey, lat: coords.lat, lon: coords.lon, km_office: null });
     // A concurrent save of the same address is fine.
+    if (!writeError) rememberAddressPoint(addressKey, coords);
     return !writeError || writeError.code === "23505";
   } catch (error) {
     console.warn("Address coordinates save:", error);

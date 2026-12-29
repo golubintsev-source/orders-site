@@ -1,5 +1,6 @@
 import { supabaseClient } from "./config.js";
 import { selectedCoordinatesForInput, saveNewAddressCoordinates } from "./address-geocode.js";
+import { getCachedAddressPoint, orderAddressMapButtonHtml, parseOrderCoordinates } from "./order-address-map-data.js";
 import { state } from "./state.js";
 import { fetchAllSupabaseRows } from "./supabase-fetch.js";
 import { beginReadScope } from "./read-requests.js";
@@ -1481,7 +1482,7 @@ export function renderOrders(orders) {
         <td class="td-order-date">${formatDateShortRU(order.order_date)}</td>
         <td class="td-order-client" data-fulltext="${escapeAttr(client)}">${client ? `<span class="status-value">${escapeHtml(client)}</span>` : ""}</td>
         <td class="td-paid">${paidBadge(order)}</td>
-        <td class="td-order-address" data-fulltext="${escapeAttr(address)}">${address ? `<span class="status-value">${escapeHtml(address)}</span>` : ""}</td>
+        <td class="td-order-address" data-fulltext="${escapeAttr(address)}">${address ? `<span class="orders-address-content">${orderAddressMapButtonHtml(parseOrderCoordinates(order.coordinates) || getCachedAddressPoint(address))}<span class="status-value">${escapeHtml(address)}</span></span>` : ""}</td>
         <td class="td-order-description" data-fulltext="${escapeAttr(description)}">${description ? `<span class="status-value">${escapeHtml(description)}</span>` : ""}</td>
         <td class="td-order-status" data-fulltext="${escapeAttr(statusDisplayText)}"><span class="status-value">${escapeHtml(statusDisplayText)}</span></td>
         <td class="td-money td-main-amount">${order.amount != null && order.amount !== "" ? `<span class="status-value">${formatAmount(order.amount)}</span>` : ""}</td>
@@ -1546,6 +1547,17 @@ export function renderOrders(orders) {
     syncOrdersScrollPositions();
     applyOrdersTableMobileFit();
     syncOrdersTableOuterWidthForTouch();
+    // The first paint never waits for the address directory. Only saved coordinates are read.
+    if (orders.some((order) => order.address && !parseOrderCoordinates(order.coordinates))) {
+      const hydrate = () => {
+        if (getCurrentSectionId() !== "all") return;
+        void import("./order-address-map.js")
+          .then((map) => map.hydrateVisibleOrderAddressMaps(orders))
+          .catch((error) => console.warn("Не удалось загрузить координаты адресов:", error));
+      };
+      if (typeof requestIdleCallback === "function") requestIdleCallback(hydrate, { timeout: 1500 });
+      else setTimeout(hydrate, 0);
+    }
   });
 
   renderOrdersTotals(orders);
