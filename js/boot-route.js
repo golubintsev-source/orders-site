@@ -20,6 +20,7 @@ const BOOT_LABELS = {
   "speed-test": "Тест скорости",
   statistics: "Статистика входов",
   "statistics-balance": "Статистика баланса",
+  "statistics-tasks": "Статистика задач",
   debts: "Долги",
   "contractor-checks": "Проверка контрагентов",
   "contract-analysis": "Анализ договоров",

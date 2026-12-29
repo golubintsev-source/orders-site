@@ -14,7 +14,7 @@ test("section dropdown follows the requested order and labels", async () => {
   const actual = [...panel.matchAll(/data-section="([^"]+)"/g)].map((match) => match[1]);
   const expected = [
     "all", "new", "calculations", "all-salaries", "excess", "debts", "manager-salary", "route-sheet", "contractor-checks", "contract-analysis", "edit-photo", "balance",
-    "statistics-balance", "changes-all", "statistics", "speed-test", "voice", "settings",
+    "changes-all", "statistics-balance", "statistics", "statistics-tasks", "speed-test", "voice", "settings",
   ];
 
   assert.deepEqual(actual, expected);
@@ -24,6 +24,7 @@ test("section dropdown follows the requested order and labels", async () => {
   assert.match(boot, /"all-salaries": "Зарплаты"/);
   assert.match(panel, /data-section="new"[\s\S]*?>Новый заказ<\/span>/);
   assert.match(panel, /data-section="statistics"[\s\S]*?>Статистика входов<\/span>/);
+  assert.match(panel, /id="statisticsNavToggle"[\s\S]*?>Статистика<\/span>[\s\S]*?id="statisticsNavItems"[\s\S]*?data-section="statistics-balance"[\s\S]*?data-section="statistics"[\s\S]*?data-section="statistics-tasks"/);
   assert.match(nav, /statistics: "Статистика входов"/);
   assert.match(boot, /statistics: "Статистика входов"/);
   assert.ok(html.indexOf('id="sectionNavCurrentBtn"') < html.indexOf('class="topbar-orders-type-tools"'));

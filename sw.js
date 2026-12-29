@@ -8,8 +8,8 @@
  * API не кэшируем.
  */
 const BADGE_CACHE = "orders-site-badge-v1";
-// v194: история анализов договоров с удалением.
-const STATIC_CACHE = "orders-site-static-v195";
+// Обновление меню и страницы статистики задач.
+const STATIC_CACHE = "orders-site-static-v196";
 const BADGE_COUNT_KEY = "/badge-count";
 const SHELL_UPDATED_KEY = "/shell-updated";
 
@@ -53,6 +53,8 @@ const PRECACHE_URLS = [
   "/js/user-names.js",
   "/img/avatars/avatar-finance-director.png?v=2",
   "/js/statistics-matrix.js",
+  "/js/statistics-tasks.js",
+  "/js/statistics-tasks-data.js",
   "/js/user-place.js",
   "/js/secret-login.js",
   "/js/access-log.js",
@@ -168,6 +170,7 @@ const APP_SHELL_PATHS = new Set([
   "/speed-test",
   "/statistics",
   "/statistics-balance",
+  "/statistics-tasks",
   "/debts",
   "/contractor-checks",
   "/contract-analysis",

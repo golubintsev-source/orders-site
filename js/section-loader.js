@@ -113,6 +113,10 @@ const lifecycle = createSectionLifecycle({
     const m = await import("./statistics-balance.js");
     return { init: m.initStatisticsBalanceSection, load: () => m.loadStatisticsBalance({ refreshDefaultRange: true }) };
   },
+  "statistics-tasks": async () => {
+    const m = await import("./statistics-tasks.js");
+    return { init: m.initStatisticsTasksSection, load: () => m.loadStatisticsTasks({ refreshDefaultRange: true }) };
+  },
   settings: async () => {
     const [m, ui] = await Promise.all([import("./settings.js"), import("./settings-ui.js")]);
     return { init: ui.bindSettingsUI, load: async (_, current) => {

@@ -3572,9 +3572,10 @@ h2 {
   min-width: 0;
 }
 
-/* Статистика обращений / статистики баланса (только admin) */
+/* Страницы статистики (только admin) */
 #section-statistics .statistics-datetime-toolbar,
-#section-statistics-balance .statistics-datetime-toolbar {
+#section-statistics-balance .statistics-datetime-toolbar,
+#section-statistics-tasks .statistics-datetime-toolbar {
   display: flex;
   flex-direction: row;
   flex-wrap: wrap;
@@ -3585,7 +3586,8 @@ h2 {
   min-width: 0;
 }
 #section-statistics .statistics-datetime-field,
-#section-statistics-balance .statistics-datetime-field {
+#section-statistics-balance .statistics-datetime-field,
+#section-statistics-tasks .statistics-datetime-field {
   display: inline-flex;
   flex-direction: row;
   align-items: center;
@@ -3593,14 +3595,16 @@ h2 {
   min-width: 0;
 }
 #section-statistics .statistics-datetime-label,
-#section-statistics-balance .statistics-datetime-label {
+#section-statistics-balance .statistics-datetime-label,
+#section-statistics-tasks .statistics-datetime-label {
   font-size: 14px;
   font-weight: 600;
   color: #374151;
   flex-shrink: 0;
 }
 #section-statistics .statistics-datetime-input,
-#section-statistics-balance .statistics-datetime-input {
+#section-statistics-balance .statistics-datetime-input,
+#section-statistics-tasks .statistics-datetime-input {
   box-sizing: border-box;
   height: 36px;
   padding: 0 8px;
@@ -3612,7 +3616,8 @@ h2 {
   max-width: 100%;
 }
 #section-statistics .statistics-load-btn,
-#section-statistics-balance .statistics-load-btn {
+#section-statistics-balance .statistics-load-btn,
+#section-statistics-tasks .statistics-load-btn {
   height: 36px;
   padding: 0 14px;
   font-size: 14px;
@@ -3624,7 +3629,8 @@ h2 {
   cursor: pointer;
 }
 #section-statistics .statistics-load-btn:hover,
-#section-statistics-balance .statistics-load-btn:hover {
+#section-statistics-balance .statistics-load-btn:hover,
+#section-statistics-tasks .statistics-load-btn:hover {
   background: #1858c7;
 }
 #section-statistics .statistics-search-toolbar,
@@ -3634,7 +3640,8 @@ h2 {
   width: 100%;
   min-width: 0;
 }
-#section-statistics .statistics-view-toggle {
+#section-statistics .statistics-view-toggle,
+#section-statistics-tasks .statistics-view-toggle {
   display: inline-flex;
   max-width: 100%;
   margin-bottom: 10px;
@@ -3644,7 +3651,8 @@ h2 {
   border-radius: 10px;
   background: #f3f4f6;
 }
-#section-statistics .statistics-view-toggle-btn {
+#section-statistics .statistics-view-toggle-btn,
+#section-statistics-tasks .statistics-view-toggle-btn {
   min-height: 34px;
   padding: 6px 12px;
   border: 0;
@@ -3656,11 +3664,13 @@ h2 {
   font-weight: 600;
   cursor: pointer;
 }
-#section-statistics .statistics-view-toggle-btn.is-active {
+#section-statistics .statistics-view-toggle-btn.is-active,
+#section-statistics-tasks .statistics-view-toggle-btn.is-active {
   background: #fff;
   color: #1f6feb;
   box-shadow: 0 1px 3px rgba(15, 23, 42, 0.14);
 }
+#section-statistics-tasks .statistics-view-toggle { flex-wrap: wrap; }
 #section-statistics .statistics-search-input,
 #section-statistics-balance .statistics-search-input {
   box-sizing: border-box;
@@ -3674,7 +3684,8 @@ h2 {
   background: #fff;
 }
 #section-statistics .statistics-table-wrap,
-#section-statistics-balance .statistics-table-wrap {
+#section-statistics-balance .statistics-table-wrap,
+#section-statistics-tasks .statistics-table-wrap {
   overflow-x: auto;
 }
 #statisticsTable {
@@ -3694,6 +3705,29 @@ h2 {
   min-width: 640px;
   border-collapse: collapse;
   font-size: 13px;
+}
+#statisticsTasksTable, #statisticsTasksGroupedTable {
+  width: 100%;
+  min-width: 640px;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+#statisticsTasksTable .statistics-tasks-body {
+  min-width: 220px;
+  max-width: 560px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+#statisticsTasksTable th, #statisticsTasksGroupedTable th {
+  background: #f9fafb;
+  padding: 8px 10px;
+  text-align: left;
+  border-bottom: 2px solid #e5e7eb;
+}
+#statisticsTasksTable td, #statisticsTasksGroupedTable td {
+  padding: 8px 10px;
+  border-bottom: 1px solid #e5e7eb;
+  vertical-align: top;
 }
 #statisticsTable thead th,
 #statisticsMatrixTable thead th,

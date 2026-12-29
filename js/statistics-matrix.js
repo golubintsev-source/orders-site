@@ -18,6 +18,7 @@ const PAGE_LABELS = new Map([
   ["/contract-analysis", "Анализ договоров"],
   ["/balance", "Баланс"],
   ["/statistics-balance", "Статистика баланса"],
+  ["/statistics-tasks", "Статистика задач"],
   ["/changes-all", "Все изменения"],
   ["/statistics", "Статистика входов"],
   ["/speed-test", "Тест скорости"],

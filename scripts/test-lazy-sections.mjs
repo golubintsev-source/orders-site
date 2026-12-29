@@ -77,7 +77,7 @@ const sectionExports = ["initAllSalariesSection", "loadAllSalaries", "bindExcess
   "initCalculationsSection", "onMessagesSectionEnter", "stopMessagesPolling", "onVoiceSectionEnter", "onVoiceSectionLeave",
   "initOrderTasksSection", "loadAllTasks", "loadOrderTasks", "ensureOrderTaskExecutorsLoaded", "initAllChangesSection", "loadAllChanges",
   "loadBalance", "loadManagerSalary", "initRouteSheetSection", "loadRouteSheet", "bumpRouteDeliveryMapGeneration",
-  "initDebtsSection", "loadDebts", "initStatisticsSection", "loadStatistics", "initStatisticsBalanceSection", "loadStatisticsBalance",
+  "initDebtsSection", "loadDebts", "initStatisticsSection", "loadStatistics", "initStatisticsBalanceSection", "loadStatisticsBalance", "initStatisticsTasksSection", "loadStatisticsTasks",
   "bindSettingsUI", "loadSettings", "applySettingsAdminBlocksVisibility", "initPushNotificationsSection",
   "initLoginLinksSection", "loadLoginLinksSection", "onSpeedTestSectionEnter"];
 
@@ -119,7 +119,7 @@ for (const [section, module, load] of [
   ["messages", "messages", "onMessagesSectionEnter"], ["calculations", "calculations", "initCalculationsSection"],
   ["all-salaries", "all-salaries", "loadAllSalaries"], ["tasks-all", "tasks", "loadAllTasks"],
   ["order-tasks", "tasks", "loadOrderTasks"], ["changes-all", "all-changes", "loadAllChanges"],
-  ["statistics", "statistics", "loadStatistics"], ["statistics-balance", "statistics-balance", "loadStatisticsBalance"],
+  ["statistics", "statistics", "loadStatistics"], ["statistics-balance", "statistics-balance", "loadStatisticsBalance"], ["statistics-tasks", "statistics-tasks", "loadStatisticsTasks"],
   ["speed-test", "speed-test", "onSpeedTestSectionEnter"],
 ]) test(`${section}: only its module, no orders archive or settings`, async () => {
   const h = await registryHarness();

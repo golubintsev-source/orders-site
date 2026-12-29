@@ -116,11 +116,12 @@ export function canAccessSection(sectionId) {
       sectionId !== "manager-salary" &&
       sectionId !== "statistics" &&
       sectionId !== "statistics-balance" &&
+      sectionId !== "statistics-tasks" &&
       sectionId !== "calculations" &&
       sectionId !== "all-salaries"
     );
   }
-  if ((sectionId === "statistics" || sectionId === "statistics-balance") && !isAdmin()) {
+  if ((sectionId === "statistics" || sectionId === "statistics-balance" || sectionId === "statistics-tasks") && !isAdmin()) {
     return false;
   }
   if (!isUserLite()) return true;

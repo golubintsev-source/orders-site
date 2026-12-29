@@ -160,18 +160,22 @@
               <svg class="section-nav-dropdown-item-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
               <span class="section-nav-dropdown-item-text">Баланс</span>
             </button>
-            <button type="button" role="option" class="section-nav-dropdown-item" data-section="statistics-balance">
-              <svg class="section-nav-dropdown-item-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 14l3-3 3 2 5-6"/></svg>
-              <span class="section-nav-dropdown-item-text">Статистика баланса</span>
-            </button>
             <button type="button" role="option" class="section-nav-dropdown-item" data-section="changes-all">
               <svg class="section-nav-dropdown-item-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
               <span class="section-nav-dropdown-item-text">Все изменения</span>
             </button>
-            <button type="button" role="option" class="section-nav-dropdown-item" data-section="statistics">
-              <svg class="section-nav-dropdown-item-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
-              <span class="section-nav-dropdown-item-text">Статистика входов</span>
-            </button>
+            <div class="section-nav-group" id="statisticsNavGroup">
+              <button type="button" class="section-nav-dropdown-item section-nav-group-toggle" id="statisticsNavToggle" aria-expanded="false" aria-controls="statisticsNavItems">
+                <svg class="section-nav-dropdown-item-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 14l3-3 3 2 5-6"/></svg>
+                <span class="section-nav-dropdown-item-text">Статистика</span>
+                <svg class="section-nav-group-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+              </button>
+              <div id="statisticsNavItems" class="section-nav-group-items" role="group" aria-label="Статистика" hidden>
+                <button type="button" role="option" class="section-nav-dropdown-item" data-section="statistics-balance"><span class="section-nav-dropdown-item-text">Статистика баланса</span></button>
+                <button type="button" role="option" class="section-nav-dropdown-item" data-section="statistics"><span class="section-nav-dropdown-item-text">Статистика входов</span></button>
+                <button type="button" role="option" class="section-nav-dropdown-item" data-section="statistics-tasks"><span class="section-nav-dropdown-item-text">Статистика задач</span></button>
+              </div>
+            </div>
             <button type="button" role="option" class="section-nav-dropdown-item" data-section="speed-test">
               <svg class="section-nav-dropdown-item-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 14a8 8 0 1 1 16 0"/><path d="M12 14l4-4"/><circle cx="12" cy="14" r="1"/><path d="M6 19h12"/></svg>
               <span class="section-nav-dropdown-item-text">Тест скорости</span>
@@ -2200,6 +2204,39 @@
           </table>
         </div>
         <p id="statisticsBalanceMessage" class="order-tasks-hint"></p>
+      </div>
+    </section>
+
+    <section id="section-statistics-tasks" class="content-section">
+      <div class="card order-tasks-card">
+        <div class="statistics-datetime-toolbar" aria-label="Период создания задач">
+          <div class="statistics-datetime-field">
+            <label for="statisticsTasksDateFrom" class="statistics-datetime-label">с</label>
+            <input type="date" id="statisticsTasksDateFrom" class="statistics-datetime-input" aria-label="Дата создания с" />
+          </div>
+          <div class="statistics-datetime-field">
+            <label for="statisticsTasksDateTo" class="statistics-datetime-label">по</label>
+            <input type="date" id="statisticsTasksDateTo" class="statistics-datetime-input" aria-label="Дата создания по" />
+          </div>
+          <button type="button" id="statisticsTasksLoadBtn" class="statistics-load-btn">Показать</button>
+        </div>
+        <div class="statistics-view-toggle" role="group" aria-label="Вид статистики задач">
+          <button type="button" class="statistics-view-toggle-btn is-active" data-task-statistics-view="all" aria-pressed="true">Все задачи</button>
+          <button type="button" class="statistics-view-toggle-btn" data-task-statistics-view="grouped" aria-pressed="false">Группировка по пользователям</button>
+        </div>
+        <div id="statisticsTasksAllView" class="table-wrap statistics-table-wrap">
+          <table id="statisticsTasksTable">
+            <thead><tr><th>Дата и время создания</th><th>Задача</th><th>Автор (создал)</th><th>Исполнитель</th><th>Статус</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div id="statisticsTasksGroupedView" class="table-wrap statistics-table-wrap" hidden>
+          <table id="statisticsTasksGroupedTable">
+            <thead><tr><th rowspan="2">Пользователь</th><th colspan="2">Автор</th><th colspan="2">Исполнитель</th></tr><tr><th>Всего задач</th><th>Выполнено</th><th>Всего задач</th><th>Выполнено</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <p id="statisticsTasksMessage" class="order-tasks-hint" role="status"></p>
       </div>
     </section>
 
