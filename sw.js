@@ -9,7 +9,7 @@
  */
 const BADGE_CACHE = "orders-site-badge-v1";
 // Обновление меню и страницы статистики задач.
-const STATIC_CACHE = "orders-site-static-v198";
+const STATIC_CACHE = "orders-site-static-v199";
 const BADGE_COUNT_KEY = "/badge-count";
 const SHELL_UPDATED_KEY = "/shell-updated";
 

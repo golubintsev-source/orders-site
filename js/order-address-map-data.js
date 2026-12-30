@@ -37,7 +37,7 @@ export function rememberAddressPoint(key, point) {
 export function orderAddressMapButtonHtml(point) {
   const coordinates = validMapPoint(point);
   if (!coordinates) return "";
-  return `<button type="button" class="orders-address-map-btn" data-lat="${coordinates.lat}" data-lon="${coordinates.lon}" title="Показать адрес на Яндекс Картах" aria-label="Показать адрес на Яндекс Картах"><svg viewBox="0 0 24 32" width="16" height="20" aria-hidden="true"><path d="M12 1C5.9 1 1 5.9 1 12c0 8 11 19 11 19s11-11 11-19C23 5.9 18.1 1 12 1Z" fill="#f44336"/><circle cx="12" cy="12" r="4" fill="white"/></svg></button>`;
+  return `<button type="button" class="orders-address-map-btn" data-lat="${coordinates.lat}" data-lon="${coordinates.lon}" title="Показать адрес на Яндекс Картах" aria-label="Показать адрес на Яндекс Картах"><svg viewBox="0 0 24 32" width="16" height="20" aria-hidden="true"><path d="M12 1C5.9 1 1 5.9 1 12c0 8 11 19 11 19s11-11 11-19C23 5.9 18.1 1 12 1Z" fill="#d66a6a"/><circle cx="12" cy="12" r="4" fill="white"/></svg></button>`;
 }
 
 export function yandexMapWidgetUrl(point) {
