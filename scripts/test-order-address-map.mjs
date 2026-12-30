@@ -12,6 +12,8 @@ test("saved coordinates and address directory points produce a lazy map button",
   assert.equal(parseOrderCoordinates("not geocoded"), null);
   assert.equal(orderAddressMapButtonHtml(parseOrderCoordinates("")), "");
   assert.match(orderAddressMapButtonHtml(parseOrderCoordinates("48.753016, 44.495766")), /orders-address-map-btn/);
+  assert.match(orderAddressMapButtonHtml({ lat: 48, lon: 44 }), /<svg[^>]+aria-hidden="true"/);
+  assert.doesNotMatch(orderAddressMapButtonHtml({ lat: 48, lon: 44 }), /<img|yandex-maps-pin\.png/);
   assert.doesNotMatch(orderAddressMapButtonHtml({ lat: 48, lon: 44 }), /iframe|map-widget/);
   const key = addressPointKey(" Волгоград, Ленина 1 // подъезд 2 ");
   rememberAddressPoint(key, { lat: 48.753016, lon: 44.495766 });

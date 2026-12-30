@@ -5892,7 +5892,7 @@ button:active {
   background: transparent;
   cursor: pointer;
 }
-.orders-address-map-btn img { display: block; width: 16px; height: 20px; object-fit: contain; }
+.orders-address-map-btn svg { display: block; width: 16px; height: 20px; }
 .orders-address-map-btn:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
 
 .orders-address-map-dialog {
